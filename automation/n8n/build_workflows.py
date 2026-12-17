@@ -34,7 +34,8 @@ nodes = [
         "httpMethod": "POST",
         "path": "anfrage",
         "responseMode": "responseNode",
-        "options": {},
+        # CORS: im Betrieb auf die eigene Domain setzen, z. B. "https://anfrageklar.de"
+        "options": {"allowedOrigins": "*"},
     }, webhookId="7b1f3c52-0d6e-4a8e-9f61-2c4d5e6f7a80"),
     node("a2", "Eingabe pruefen", "n8n-nodes-base.code", 2, [220, 300], {
         "jsCode": code("eingabe_pruefen.js"),

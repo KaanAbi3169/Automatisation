@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Anfrageklar – Kundenanfragen sortiert, Antwort vorbereitet</title>
+  <meta name="claude:search" content="Landingpage für einen Dienst, der Kundenanfragen von Handwerksbetrieben automatisch einordnet und Antwort-Entwürfe zur Freigabe vorbereitet. Besucher probieren eine Demo mit Beispiel-Anfragen aus, die gestempelt und mit Entwurf angezeigt werden, und können ein Erstgespräch anfragen. Gestaltung mit gelbem Durchschlagzettel und blauem Freigabe-Stempel auf kühlem Papierton.">
+  <meta name="description" content="Für Handwerksbetriebe: Jede Anfrage wird automatisch nach Dringlichkeit sortiert und mit einem Antwort-Entwurf an Sie weitergeleitet. Sie prüfen und senden.">
+  <link rel="preload" href="fonts/archivo-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script src="config.js" defer></script>
+  <script src="demo.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#inhalt">Zum Inhalt springen</a>
+
+  <header class="kopf">
+    <a class="marke" href="./" aria-label="Anfrageklar, Startseite">Anfrageklar</a>
+    <nav aria-label="Hauptnavigation">
+      <a href="#demo">Demo</a>
+      <a href="#ablauf">Ablauf</a>
+      <a href="#preise">Preise</a>
+      <a class="knopf knopf-klein" href="#anfrage">Gespräch anfragen</a>
+    </nav>
+  </header>
+
+  <main id="inhalt">
+    <section class="held" aria-labelledby="held-titel">
+      <div class="held-text">
+        <h1 id="held-titel">Ihre Anfragen sortieren sich selbst. Sie geben nur noch frei.</h1>
+        <p class="unterzeile">Für Handwerksbetriebe und lokale Dienstleister: Jede Anfrage aus Ihrem Kontaktformular wird in Sekunden eingeordnet, nach Dringlichkeit markiert und mit einem fertigen Antwort-Entwurf an Ihr Postfach geschickt. Nichts geht ohne Ihre Freigabe raus.</p>
+        <p class="held-aktionen">
+          <a class="knopf" href="#demo">Demo ausprobieren</a>
+          <a class="textlink" href="#anfrage">Kostenloses Erstgespräch</a>
+        </p>
+      </div>
+    </section>
+
+    <section id="demo" class="demo" aria-labelledby="demo-titel">
+      <div class="demo-kopf">
+        <h2 id="demo-titel">So sieht das in Ihrem Postfach aus</h2>
+        <p>Wählen Sie eine Beispiel-Anfrage und lassen Sie sie einordnen. Die Ergebnisse sind vorbereitete Beispiele im echten Ausgabeformat.</p>
+      </div>
+
+      <div class="pult">
+        <div class="stapel" role="radiogroup" aria-label="Beispiel-Anfrage wählen">
+          <!-- per JS befüllt -->
+        </div>
+
+        <div class="arbeitsflaeche">
+          <article class="zettel" id="zettel" aria-live="polite">
+            <div class="zettel-kopf">
+              <span id="zettel-von"></span>
+              <span id="zettel-zeit"></span>
+            </div>
+            <p class="zettel-text" id="zettel-text"></p>
+            <div class="stempel" id="stempel" hidden>
+              <span class="stempel-kat" id="stempel-kat"></span>
+              <span class="stempel-dring" id="stempel-dring"></span>
+            </div>
+          </article>
+
+          <button class="knopf" id="einordnen" type="button">Anfrage einordnen</button>
+
+          <article class="entwurf" id="entwurf" hidden aria-live="polite">
+            <h3>Freigabe-Mail an Sie</h3>
+            <dl class="entwurf-daten">
+              <div><dt>Dringlichkeit</dt><dd><span class="pegel" id="pegel" role="img"></span></dd></div>
+              <div><dt>Empfehlung</dt><dd id="empfehlung"></dd></div>
+              <div><dt>Es fehlt noch</dt><dd id="fehlt"></dd></div>
+            </dl>
+            <p class="entwurf-label">Antwort-Entwurf (KI-gestützt, bitte prüfen)</p>
+            <pre class="entwurf-text" id="entwurf-text"></pre>
+            <div class="entwurf-aktionen">
+              <button class="knopf knopf-stempel" id="freigeben" type="button">Freigeben und senden</button>
+              <span class="freigegeben" id="freigegeben" hidden>Freigegeben – in der echten Version geht die Mail jetzt an den Kunden.</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="ablauf" class="ablauf" aria-labelledby="ablauf-titel">
+      <h2 id="ablauf-titel">Ablauf im Betrieb</h2>
+      <ol class="schritte">
+        <li>
+          <h3>Anfrage kommt rein</h3>
+          <p>Über Ihr Kontaktformular, rund um die Uhr. Der Kunde bekommt sofort eine Eingangsbestätigung.</p>
+        </li>
+        <li>
+          <h3>Eingeordnet und vorbereitet</h3>
+          <p>Notfall, Angebot, Termin, Reklamation oder Werbung. Dazu Dringlichkeit, fehlende Angaben und ein Antwort-Entwurf in Ihrem Ton.</p>
+        </li>
+        <li>
+          <h3>Sie prüfen und senden</h3>
+          <p>Die Mail landet in Ihrem normalen Postfach. Anpassen, abschicken, fertig. Werbung wird aussortiert.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="kontrolle" aria-labelledby="kontrolle-titel">
+      <h2 id="kontrolle-titel">Was in Ihrer Hand bleibt</h2>
+      <ul class="liste">
+        <li><strong>Jede Antwort.</strong> Die KI schreibt Entwürfe, sie sendet nichts selbst und sagt keine Preise oder Termine zu.</li>
+        <li><strong>Ihre Daten.</strong> Läuft auf Ihrem Server oder bei einem deutschen Hoster. Anfragen werden nach der Verarbeitung nicht gespeichert. Auftragsverarbeitungsvertrag inklusive.</li>
+        <li><strong>Ihre Kosten.</strong> Keine Software-Abos mit Vertragsbindung. Die KI-Nutzung kostet je nach Menge wenige Euro im Monat.</li>
+        <li><strong>Der Ausstieg.</strong> Sie bekommen die komplette Einrichtung. Wenn Sie aufhören, nehmen Sie sie mit.</li>
+      </ul>
+    </section>
+
+    <section id="preise" class="preise" aria-labelledby="preise-titel">
+      <h2 id="preise-titel">Preise</h2>
+      <table>
+        <caption class="sr">Pakete und Preise</caption>
+        <thead>
+          <tr><th scope="col">Paket</th><th scope="col">Enthalten</th><th scope="col">Preis</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Einrichtung</th>
+            <td>Anfrage-Sortierung eingerichtet, Ihr Formular angebunden, Ton und Leistungen angepasst, eine Änderungsrunde, zwei Wochen Testbetrieb</td>
+            <td class="preis">690 €<span>einmalig</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Betrieb</th>
+            <td>Hosting, Updates, Überwachung, monatlicher Kurzbericht, kleine Änderungen</td>
+            <td class="preis">99 €<span>pro Monat, monatlich kündbar</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Erweiterung</th>
+            <td>Weiterer Ablauf, z. B. Belege erfassen, Bewertungen beantworten, Terminbestätigungen</td>
+            <td class="preis">ab 390 €<span>einmalig</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="fussnote">Alle Preise zzgl. KI-Nutzungskosten nach Verbrauch. Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.</p>
+    </section>
+
+    <section class="fragen" aria-labelledby="fragen-titel">
+      <h2 id="fragen-titel">Häufige Fragen</h2>
+      <details>
+        <summary>Brauche ich neue Software oder ein neues Postfach?</summary>
+        <p>Nein. Die Entwürfe kommen als normale E-Mail in Ihr bestehendes Postfach. Angebunden wird nur Ihr Kontaktformular.</p>
+      </details>
+      <details>
+        <summary>Was passiert, wenn die KI etwas falsch einordnet?</summary>
+        <p>Dann sehen Sie es beim Prüfen und antworten selbst. Klappt die Auswertung gar nicht, kommt die Anfrage mit dem Vermerk „manuell“ zu Ihnen – es geht keine Anfrage verloren.</p>
+      </details>
+      <details>
+        <summary>Ist das datenschutzkonform?</summary>
+        <p>Das Formular holt die Einwilligung ein, die Datenschutzerklärung nennt den KI-Dienst, und Sie erhalten einen Auftragsverarbeitungsvertrag. Anfragen werden nach der Verarbeitung nicht gespeichert.</p>
+      </details>
+      <details>
+        <summary>Funktioniert das auch für Praxen oder Hausverwaltungen?</summary>
+        <p>Ja. Kategorien, Ton und Leistungen werden bei der Einrichtung an Ihren Betrieb angepasst.</p>
+      </details>
+    </section>
+
+    <section id="anfrage" class="anfrage" aria-labelledby="anfrage-titel">
+      <div class="anfrage-text">
+        <h2 id="anfrage-titel">Erstgespräch anfragen</h2>
+        <p>20 Minuten am Telefon: Welche Anfragen bekommen Sie, und lohnt sich das für Ihren Betrieb? Kostenlos und unverbindlich.</p>
+        <p class="hinweis">Dieses Formular läuft selbst über Anfrageklar.</p>
+      </div>
+      <form id="formular" class="formular" novalidate>
+        <label for="f-name">Name</label>
+        <input id="f-name" name="name" autocomplete="name" required>
+
+        <label for="f-email">E-Mail</label>
+        <input id="f-email" name="email" type="email" autocomplete="email" required>
+
+        <label for="f-telefon">Telefon <span class="optional">(optional)</span></label>
+        <input id="f-telefon" name="telefon" type="tel" autocomplete="tel">
+
+        <label for="f-nachricht">Ihr Betrieb und Ihre Frage</label>
+        <textarea id="f-nachricht" name="nachricht" rows="5" maxlength="5000" required></textarea>
+
+        <div class="einwilligung">
+          <input id="f-einwilligung" name="einwilligung" type="checkbox" required>
+          <label for="f-einwilligung">Ich bin einverstanden, dass meine Angaben zur Bearbeitung der Anfrage verarbeitet werden, auch mit einem KI-Dienst. Details in der <a href="datenschutz.html">Datenschutzerklärung</a>.</label>
+        </div>
+
+        <button class="knopf" type="submit" id="senden">Anfrage senden</button>
+        <p class="formular-status" id="status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="fuss">
+    <span>Anfrageklar</span>
+    <a href="impressum.html">Impressum</a>
+    <a href="datenschutz.html">Datenschutz</a>
+  </footer>
+</body>
+</html>

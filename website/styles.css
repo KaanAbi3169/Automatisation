@@ -1,0 +1,276 @@
+/* Anfrageklar – Werkstatt-Papier: Durchschlagzettel, Kugelschreiber-Tinte, Freigabe-Stempel */
+
+@font-face {
+  font-family: "Archivo";
+  src: url("fonts/archivo-variable.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+
+:root {
+  --papier: #e9edf1;      /* kühles Werkstattpapier */
+  --weiss: #fbfcfd;
+  --tinte: #1b2a3b;       /* Kugelschreiber-Blau-Schwarz */
+  --tinte-hell: #4a5a6c;
+  --linie: #b9c3ce;
+  --durchschlag: #f6e58d; /* gelber Durchschlag */
+  --stempel: #2b59a6;     /* Freigabe-Stempel */
+  --signal: #c8102e;      /* nur für Dringlichkeit */
+
+  --schrift: "Archivo", "Arial Narrow", Arial, sans-serif;
+  --mass: 68ch;
+  --rand: clamp(1.25rem, 4vw, 3.5rem);
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  margin: 0;
+  background: var(--papier);
+  color: var(--tinte);
+  font-family: var(--schrift);
+  font-size: 1.125rem;
+  line-height: 1.55;
+  font-stretch: 100%;
+}
+
+h1, h2, h3 { margin: 0; line-height: 1.05; font-weight: 800; }
+h2 {
+  font-size: clamp(1.75rem, 3.6vw, 2.6rem);
+  font-stretch: 112%;
+  letter-spacing: -0.01em;
+  margin-bottom: 1.25rem;
+}
+h3 { font-size: 1.2rem; font-stretch: 100%; font-weight: 700; }
+p { margin: 0 0 1rem; max-width: var(--mass); }
+
+a { color: var(--stempel); text-underline-offset: 0.18em; }
+:focus-visible { outline: 3px solid var(--stempel); outline-offset: 3px; }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: absolute; left: -999px; top: 0; background: var(--tinte); color: var(--weiss); padding: .5rem 1rem; z-index: 10; }
+.skip:focus { left: 1rem; }
+
+/* Kopf */
+.kopf {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 1.1rem var(--rand);
+  border-bottom: 2px solid var(--tinte);
+}
+.marke {
+  color: var(--tinte); text-decoration: none;
+  font-weight: 900; font-stretch: 125%; font-size: 1.35rem; letter-spacing: -0.02em;
+}
+.kopf nav { display: flex; align-items: center; gap: 1.5rem; }
+.kopf nav a:not(.knopf) { color: var(--tinte); text-decoration: none; font-weight: 600; }
+.kopf nav a:not(.knopf):hover { text-decoration: underline; }
+
+/* Knöpfe */
+.knopf {
+  display: inline-block;
+  font: inherit; font-weight: 700; font-stretch: 108%;
+  background: var(--tinte); color: var(--weiss);
+  border: 2px solid var(--tinte); border-radius: 3px;
+  padding: .8rem 1.35rem; cursor: pointer; text-decoration: none;
+}
+.knopf:hover { background: var(--stempel); border-color: var(--stempel); }
+.knopf:disabled { opacity: .5; cursor: default; }
+.knopf-klein { padding: .45rem .9rem; font-size: 1rem; }
+.knopf-stempel { background: transparent; color: var(--stempel); border-color: var(--stempel); }
+.knopf-stempel:hover { background: var(--stempel); color: var(--weiss); }
+.textlink { font-weight: 600; }
+
+main > section { padding: clamp(3rem, 7vw, 6rem) var(--rand); }
+
+/* Held */
+.held { padding-bottom: clamp(2.5rem, 5vw, 4rem) !important; }
+.held h1 {
+  font-size: clamp(2.4rem, 5.6vw, 5.2rem);
+  font-stretch: 118%;
+  font-weight: 850;
+  letter-spacing: -0.025em;
+  line-height: .98;
+  max-width: 19ch;
+  margin-bottom: 1.75rem;
+}
+.unterzeile { font-size: 1.25rem; color: var(--tinte-hell); max-width: 56ch; }
+.held-aktionen { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; margin-top: 2rem; }
+
+/* Demo */
+.demo { background: var(--tinte); color: var(--weiss); }
+.demo a { color: var(--durchschlag); }
+.demo-kopf p { color: #c6d0db; }
+.pult {
+  display: grid;
+  grid-template-columns: minmax(14rem, 20rem) minmax(0, 46rem);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  margin-top: 2.5rem;
+  align-items: start;
+}
+
+.stapel { display: flex; flex-direction: column; gap: .75rem; }
+.stapel-eintrag {
+  text-align: left; font: inherit; color: var(--tinte);
+  background: #d9e0e7; border: 0; border-left: 6px solid transparent;
+  padding: .8rem 1rem; cursor: pointer; border-radius: 2px;
+}
+.stapel-eintrag strong { display: block; font-size: 1rem; }
+.stapel-eintrag span { display: block; font-size: .9rem; color: var(--tinte-hell); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stapel-eintrag[aria-checked="true"] { background: var(--durchschlag); border-left-color: var(--stempel); }
+.stapel-eintrag:hover { background: var(--weiss); }
+.stapel-eintrag[aria-checked="true"]:hover { background: var(--durchschlag); }
+
+.arbeitsflaeche { display: grid; gap: 1.5rem; justify-items: start; }
+.demo .knopf:not(.knopf-stempel) { background: var(--durchschlag); color: var(--tinte); border-color: var(--durchschlag); }
+.demo .knopf:not(.knopf-stempel):disabled { background: transparent; color: #c6d0db; border-color: #4a5a6c; opacity: 1; }
+.demo .knopf:not(.knopf-stempel):hover:not(:disabled) { background: var(--weiss); border-color: var(--weiss); }
+
+/* Der Zettel: gelber Durchschlag mit Lochrand */
+.zettel {
+  position: relative; width: 100%;
+  background: var(--durchschlag); color: var(--tinte);
+  padding: 2rem 1.75rem 5.5rem;
+  transform: rotate(-.6deg);
+  box-shadow: 0 1px 0 #c9b75a, 0 14px 30px -18px #000;
+  -webkit-mask: radial-gradient(circle 6px at 12px 0, #0000 98%, #000) 0 0 / 24px 100% repeat-x;
+          mask: radial-gradient(circle 6px at 12px 0, #0000 98%, #000) 0 0 / 24px 100% repeat-x;
+}
+.zettel-kopf {
+  display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+  font-size: .95rem; font-weight: 600;
+  border-bottom: 1px dashed #b8a64a; padding-bottom: .6rem; margin-bottom: 1rem;
+}
+.zettel-text { font-size: 1.15rem; margin: 0; white-space: pre-line; }
+
+/* Der Stempel – der eine inszenierte Moment */
+.stempel {
+  position: absolute; right: 1.25rem; bottom: 1rem;
+  display: grid; justify-items: center; gap: .1rem;
+  color: var(--stempel); border: 4px double var(--stempel); border-radius: 6px;
+  padding: .35rem .9rem .45rem;
+  transform: rotate(-9deg);
+  mix-blend-mode: multiply;
+  background: rgb(43 89 166 / .06);
+}
+.stempel[data-dringend="true"] { color: var(--signal); border-color: var(--signal); background: rgb(200 16 46 / .06); }
+.stempel-kat { font-weight: 900; font-stretch: 125%; font-size: 1.5rem; line-height: 1; }
+.stempel-dring { font-size: .85rem; font-weight: 700; }
+.stempel.auf { animation: stempeln .38s cubic-bezier(.2, .9, .3, 1.3) both; }
+@keyframes stempeln {
+  0% { opacity: 0; transform: rotate(-9deg) scale(1.9); }
+  70% { opacity: 1; transform: rotate(-9deg) scale(.94); }
+  100% { opacity: 1; transform: rotate(-9deg) scale(1); }
+}
+
+/* Entwurf */
+.entwurf {
+  width: 100%;
+  background: var(--weiss); color: var(--tinte);
+  border-top: 6px solid var(--stempel);
+  padding: 1.5rem 1.75rem;
+}
+.entwurf.auf { animation: aufklappen .3s ease-out both; }
+@keyframes aufklappen { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+.entwurf h3 { margin-bottom: 1rem; }
+.entwurf-daten { margin: 0 0 1.25rem; display: grid; gap: .5rem; }
+.entwurf-daten div { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; }
+.entwurf-daten dt { font-weight: 700; }
+.entwurf-daten dd { margin: 0; }
+.pegel { display: inline-flex; gap: 4px; vertical-align: middle; }
+.pegel i { width: 18px; height: 10px; background: var(--linie); display: block; }
+.pegel i.an { background: var(--tinte); }
+.pegel[data-stufe="5"] i.an, .pegel[data-stufe="4"] i.an { background: var(--signal); }
+.entwurf-label { font-weight: 700; font-size: .95rem; margin-bottom: .4rem; }
+.entwurf-text {
+  font: inherit; font-size: 1rem; white-space: pre-wrap; margin: 0 0 1.25rem;
+  background: var(--papier); padding: 1rem 1.1rem; border-left: 3px solid var(--linie);
+}
+.entwurf-aktionen { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+.freigegeben { color: var(--stempel); font-weight: 700; }
+
+/* Ablauf: echte Reihenfolge, daher nummeriert */
+.schritte {
+  list-style: none; margin: 2rem 0 0; padding: 0;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.5rem, 3vw, 3rem);
+  counter-reset: schritt;
+}
+.schritte li { counter-increment: schritt; border-top: 2px solid var(--tinte); padding-top: 1rem; }
+.schritte li::before {
+  content: counter(schritt);
+  display: block; font-weight: 900; font-stretch: 125%; font-size: 3rem; line-height: 1; margin-bottom: .75rem;
+  color: var(--stempel);
+}
+.schritte h3 { margin-bottom: .5rem; }
+
+.kontrolle { background: var(--weiss); }
+.liste { margin: 0; padding: 0; list-style: none; max-width: 52rem; }
+.liste li { padding: 1rem 0; border-bottom: 1px solid var(--linie); }
+.liste li:last-child { border-bottom: 0; }
+
+/* Preise */
+.preise table { width: 100%; max-width: 60rem; border-collapse: collapse; }
+.preise th, .preise td { text-align: left; vertical-align: top; padding: 1.1rem 1rem 1.1rem 0; border-bottom: 1px solid var(--linie); }
+.preise thead th { font-size: .95rem; color: var(--tinte-hell); border-bottom: 2px solid var(--tinte); }
+.preise tbody th { font-stretch: 112%; font-size: 1.2rem; white-space: nowrap; }
+.preise .preis { font-weight: 800; font-size: 1.4rem; font-stretch: 112%; white-space: nowrap; }
+.preise .preis span { display: block; font-weight: 400; font-size: .9rem; font-stretch: 100%; color: var(--tinte-hell); }
+.fussnote { font-size: .95rem; color: var(--tinte-hell); margin-top: 1rem; }
+
+/* Fragen */
+.fragen details { max-width: 52rem; border-bottom: 1px solid var(--linie); }
+.fragen summary { cursor: pointer; font-weight: 700; padding: 1rem 0; }
+.fragen details p { padding-bottom: 1rem; }
+
+/* Anfrage */
+.anfrage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: clamp(2rem, 5vw, 5rem); background: var(--weiss); }
+.hinweis { color: var(--tinte-hell); font-size: 1rem; }
+.formular { display: grid; gap: .4rem; max-width: 36rem; }
+.formular label { font-weight: 700; margin-top: .6rem; }
+.optional { font-weight: 400; color: var(--tinte-hell); }
+.formular input:not([type="checkbox"]), .formular textarea {
+  font: inherit; color: var(--tinte); background: var(--papier);
+  border: 2px solid var(--linie); border-radius: 3px; padding: .7rem .8rem; width: 100%;
+}
+.formular input:focus, .formular textarea:focus { border-color: var(--stempel); outline: none; }
+.formular [aria-invalid="true"] { border-color: var(--signal) !important; }
+.einwilligung { display: grid; grid-template-columns: auto 1fr; gap: .75rem; align-items: start; margin: 1rem 0 .75rem; }
+.einwilligung input { width: 1.3rem; height: 1.3rem; margin-top: .25rem; accent-color: var(--stempel); }
+.einwilligung label { font-weight: 400; margin: 0; font-size: 1rem; }
+.formular .knopf { justify-self: start; }
+.formular-status { min-height: 1.5rem; font-weight: 600; margin-top: .5rem; }
+.formular-status[data-art="fehler"] { color: var(--signal); }
+.formular-status[data-art="ok"] { color: var(--stempel); }
+
+/* Fuß */
+.fuss {
+  display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: center;
+  padding: 1.5rem var(--rand); border-top: 2px solid var(--tinte); font-size: 1rem;
+}
+.fuss span { font-weight: 900; font-stretch: 125%; margin-right: auto; }
+.fuss a { color: var(--tinte); }
+
+/* Rechtsseiten */
+.rechtstext { padding: clamp(2rem, 6vw, 5rem) var(--rand); }
+.rechtstext h1 { font-size: clamp(2rem, 5vw, 3.2rem); font-stretch: 112%; margin-bottom: 1.5rem; }
+.rechtstext h2 { font-size: 1.4rem; margin: 2rem 0 .75rem; }
+.platzhalter { background: var(--durchschlag); padding: .1em .3em; }
+
+@media (max-width: 860px) {
+  .pult, .anfrage { grid-template-columns: 1fr; }
+  .stapel { flex-direction: row; overflow-x: auto; padding-bottom: .25rem; }
+  .stapel-eintrag { min-width: 13rem; }
+  .schritte { grid-template-columns: 1fr; }
+  .kopf nav a:not(.knopf) { display: none; }
+  .entwurf-daten div { grid-template-columns: 1fr; gap: 0; }
+  .preise thead { display: none; }
+  .preise tr { display: grid; border-bottom: 1px solid var(--linie); padding: .75rem 0; }
+  .preise th, .preise td { border: 0; padding: .2rem 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stempel.auf, .entwurf.auf { animation: none; }
+}
