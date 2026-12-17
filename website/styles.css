@@ -245,7 +245,7 @@ main > section { padding: clamp(3rem, 7vw, 6rem) var(--rand); }
 .formular-status[data-art="fehler"] { color: var(--signal); }
 .formular-status[data-art="ok"] { color: var(--stempel); }
 
-/* Fuß */
+/* Fuss */
 .fuss {
   display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: center;
   padding: 1.5rem var(--rand); border-top: 2px solid var(--tinte); font-size: 1rem;

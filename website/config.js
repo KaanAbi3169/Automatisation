@@ -1,6 +1,7 @@
 // Einstellungen der Website.
-// WEBHOOK_URL: Production-URL des n8n-Workflows "01 KI-Lead-Responder",
-// z. B. "https://n8n.ihre-domain.de/webhook/anfrage". Leer = Formular zeigt Hinweis.
+// WEBHOOK_URL: Formular-Adresse deines eigenen Posteingangs (Kunde "betreiber"),
+// z. B. "https://n8n.deine-domain.ch/webhook/betreiber-anfrage".
+// Auf dem Server erzeugt deploy/setup.sh diese Datei. Leer = Formular zeigt einen Hinweis.
 window.ANFRAGEKLAR = {
   WEBHOOK_URL: "",
 };

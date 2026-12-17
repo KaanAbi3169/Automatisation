@@ -37,7 +37,18 @@
 }
 
 n8n.{$DOMAIN} {
-	reverse_proxy n8n:5678
+	# Öffentlich: nur die Formular-Webhooks der Kunden und der Gesundheitscheck
+	@oeffentlich path /webhook/* /healthz /healthz/readiness
+	handle @oeffentlich {
+		reverse_proxy n8n:5678
+	}
+	# Editor und API: zusätzliches Passwort vor dem n8n-Login (setup.sh erzeugt es)
+	handle {
+		basic_auth {
+			{$EDITOR_BENUTZER} {$EDITOR_PASSWORT_HASH}
+		}
+		reverse_proxy n8n:5678
+	}
 	encode zstd gzip
 	header -Server
 	log {

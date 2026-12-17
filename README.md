@@ -1,14 +1,26 @@
 # Automatisation
 
-Gesichtsloses KI-Business: Recherche, Plan und Bausteine.
+Gesichtsloses KI-Business für die Schweiz: ein KI-Posteingang für KMU
+(Handwerk, Garagen, Hausverwaltungen), betrieben auf einem eigenen Server.
+Recherche, Strategie, Produkt, Website, Verkauf und Betrieb in einem Repository.
 
 | Ordner | Inhalt |
 |---|---|
-| `reports/` | Recherche-Bericht (Geschäftsmodelle, Tools, Recht/Steuern DE, Budget, Roadmap) |
+| `reports/` | Recherche-Bericht (Geschäftsmodelle, Tools, Recht, Budget) |
 | `research_notes/` | Quellen-Notizen zum Bericht |
-| `business/` | Angebot für Kunden, 90-Tage-Plan mit KPIs |
-| `automation/` | n8n-Workflows (Baustein 01: KI-Lead-Responder), Tests |
-| `website/` | Landingpage mit Demo und Kontaktformular |
-| `deploy/` | Live gehen: Server-Setup (Website + n8n + HTTPS + Backup), Anleitung |
+| `business/` | Angebot, 90-Tage-Plan, Checkliste Schweiz |
+| `automation/` | Das Produkt: n8n-Workflows pro Kunde, Tests, Qualitätstest |
+| `automation/kunden/` | Ein Ordner pro Kunde (nur `beispiel/` ist versioniert) |
+| `website/` | Landingpage mit Demo und Anfrageformular |
+| `deploy/` | Server einrichten (`setup.sh`), Kunden verwalten (`kunde.py`), Sicherung |
 
-Start: `deploy/ANLEITUNG.md` (live gehen) · Checkliste Schweiz: `business/schweiz-checkliste.md`
+Einstieg:
+
+- Server live bringen: `deploy/ANLEITUNG.md`
+- Kunden einrichten: `automation/kunden/README.md`
+- Wie das Produkt funktioniert: `automation/README.md`
+- Recht und Steuern Schweiz: `business/schweiz-checkliste.md`
+
+> **Datenschutz:** Echte Kundenordner und die Verkaufs-Pipeline sind per
+> `.gitignore` ausgeschlossen. Trotzdem das Repository auf GitHub auf **privat**
+> stellen: Es enthält dein ganzes Geschäftsmodell.

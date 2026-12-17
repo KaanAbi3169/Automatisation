@@ -1,0 +1,36 @@
+{
+  "beschreibung": "Zusätzliche Testfälle für den Beispielkunden (Sanitär/Heizung). Bei echten Kunden: typische Anfragen aus dem Onboarding-Fragebogen, ohne echte Namen.",
+  "faelle": [
+    {
+      "id": "wasserschaden",
+      "titel": "Wasserschaden am Wochenende",
+      "anfrage": {
+        "name": "Thomas Gerber",
+        "email": "t.gerber@beispiel.org",
+        "telefon": "076 333 22 11",
+        "nachricht": "Hilfe, unter der Spüle tropft es stark und der Boden ist schon nass. Wir haben den Haupthahn zugedreht. Kann heute noch jemand kommen? Wir wohnen in Zürich-Altstetten."
+      },
+      "erwartet": { "kategorie": ["notfall"], "dringlichkeit": [4, 5], "status": "freigabe", "notfall_hinweis": true }
+    },
+    {
+      "id": "waermepumpe",
+      "titel": "Beratung Wärmepumpe statt Ölheizung",
+      "anfrage": {
+        "name": "Monika Schmid",
+        "email": "monika.schmid@beispiel.org",
+        "nachricht": "Unsere Ölheizung ist 25 Jahre alt. Wir überlegen, auf eine Wärmepumpe umzusteigen. Beraten Sie auch dazu, und ist die Besichtigung kostenlos?"
+      },
+      "erwartet": { "kategorie": ["angebotsanfrage", "frage", "terminwunsch"], "dringlichkeit": [1, 3], "status": "freigabe", "enthaelt": ["kostenlos"] }
+    },
+    {
+      "id": "badsanierung",
+      "titel": "Badsanierung mit Wunschtermin",
+      "anfrage": {
+        "name": "Familie Bachmann",
+        "email": "bachmann@beispiel.org",
+        "nachricht": "Wir möchten unser Badezimmer komplett sanieren (ca. 6 m², Badewanne raus, ebenerdige Dusche rein). Wann könnten Sie das frühestens machen und was würde das kosten?"
+      },
+      "erwartet": { "kategorie": ["angebotsanfrage"], "dringlichkeit": [1, 3], "status": "freigabe" }
+    }
+  ]
+}

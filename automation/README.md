@@ -1,122 +1,121 @@
-# Automation – Baustein 1: KI-Lead-Responder
+# Automation: KI-Posteingang für Schweizer KMU
 
-Erster Baustein des Hauptstandbeins aus dem Bericht
-(`reports/Faceless KI Business Automatisierung.md`): ein **gesichtsloser
-KI-Automatisierungsdienst für kleine Firmen im DACH-Raum**.
-
-Dieser Workflow ist gleichzeitig
-1. **Demo** für Kundengespräche (ohne Gesicht: Bildschirmaufnahme + Text),
-2. **Lieferobjekt** für den ersten Kunden (pro Kunde nur Konfiguration ändern),
-3. **später verkaufbare Vorlage** (digitales Produkt, Standbein 3).
-
-## Was er macht
+Das Produkt hinter der Website: Anfragen aus dem Kontaktformular oder dem
+E-Mail-Postfach eines Betriebs werden von Claude eingeordnet (Art, Dringlichkeit,
+Spam) und mit einem fertigen Antwort-Entwurf an den Inhaber geschickt. Der
+Inhaber prüft und sendet selbst. Ein Server und ein n8n bedienen alle Kunden;
+was kundenspezifisch ist, steht in einer einzigen Datei (`konfig.json`).
 
 ```
-Kontaktformular ─► Webhook ─► Eingabe prüfen (Einwilligung, Pflichtfelder)
-                                  │ ungültig ─► HTTP 400 an Formular
-                                  ▼ gültig
-                         "Danke, eingegangen" an Formular (sofort)
-                                  ▼
-                 Claude ordnet ein + schreibt Antwort-Entwurf (JSON-Schema)
-                                  ▼
-             Auswertung (Fehler/Refusal/kaputtes JSON ─► Status "manuell")
-                                  ▼
-                 kein Spam ─► Freigabe-Mail an Inhaber (Mensch prüft & sendet)
+Formular (Webhook) ─┐                                          ┌─► Freigabe-Mail an Inhaber
+                    ├─► prüfen ─► Claude (JSON-Schema) ─► auswerten ─┤   («Antworten» geht an die anfragende Person)
+E-Mail (IMAP) ──────┘                                          ├─► Spam: nur gezählt
+                                                               └─► KI-Problem: Anfrage trotzdem an Inhaber
+                                                                   + [HINWEIS] an Betreiber
+Jeden Morgen: Statistik ─► Monatsbericht an Inhaber, Abrechnung an Betreiber, Stille-Hinweis
+Jeder Fehler: Fehler-Workflow ─► [ALARM] an Betreiber
 ```
 
-Der Kunde des Betriebs bekommt **nie direkt** eine KI-Mail. Der Inhaber prüft
-den Entwurf und sendet selbst. Das ist Absicht: weniger Haftungsrisiko, keine
-falschen Zusagen, und KI-Kennzeichnung nach Art. 50 AI Act bleibt einfach
-(menschliche redaktionelle Kontrolle).
+Nichts geht ungeprüft an Kunden des Betriebs. Das ist Absicht: keine falschen
+Zusagen (Preise, Termine), weniger Haftung, und die Verantwortung für jede
+Antwort bleibt beim Menschen.
 
-## Einrichtung
+## Ordner
 
-**Für den echten Betrieb mit Website und HTTPS: `deploy/ANLEITUNG.md`.**
-Die folgenden Schritte sind für einen lokalen Test auf deinem Rechner.
+| Pfad | Inhalt |
+|---|---|
+| `kunden/README.md` | **Ablauf pro Kunde**, Live-Gang-Checkliste, alle Felder der `konfig.json` |
+| `kunden/beispiel/` | Beispielkunde (Sanitär): Konfiguration, Testfälle, gebaute Workflows |
+| `n8n/build_workflows.py` | Baut aus `konfig.json` + `n8n/src/` die Workflows eines Kunden |
+| `n8n/src/` | Logik der Code-Knoten (JavaScript), getestet ohne n8n |
+| `n8n/lib/code_ausfuehren.mjs` | Führt Code-Knoten wie n8n aus (für Tests und Qualitätstest) |
+| `n8n/tests/` | Unit-Tests aller Code-Knoten und des Builds |
+| `n8n/vorlagen/` | Vorlage für das Formular-Snippet |
+| `n8n/docker-compose.yml` | n8n lokal zum Ausprobieren |
+| `qualitaet/` | Qualitätstest mit echten Claude-Aufrufen vor jedem Live-Gang |
+| `scripts/test_anfrage.sh` | Testanfrage an eine Formular-Adresse senden |
+| `../deploy/kunde.py` | Kunden auf dem Server einspielen, Zugangsdaten setzen, Status, pausieren |
 
-### Lokal (ca. 30 Minuten)
+## Workflows pro Kunde
 
-Voraussetzungen: Docker, ein Claude-API-Schlüssel (console.anthropic.com),
-ein SMTP-Postfach zum Versenden.
+| Workflow | Auslöser | Aufgabe |
+|---|---|---|
+| `00 Fehler-Alarm (<kunde>)` | Fehler in einem Workflow des Kunden | `[ALARM]`-Mail mit Knoten, Meldung und Tipps |
+| `01 KI-Posteingang (<kunde>)` | Formular-Webhook, IMAP-Postfach, jeden Morgen 07:05 | Anfragen verarbeiten, Statistik schreiben, Bericht und Abrechnung |
+
+Die Statistik liegt in einer n8n-Datentabelle `ki_statistik_<kunde>`: eine Zeile
+pro Anfrage mit Monat, Kanal, Kategorie, Status, Dringlichkeit und Tokens,
+**ohne Namen, Adressen oder Text**.
+
+## Lokal ausprobieren (ca. 20 Minuten)
+
+Voraussetzungen: Docker, Python 3, Node.js 20 oder neuer.
 
 ```bash
 cd automation/n8n
-cp .env.example .env
-# N8N_ENCRYPTION_KEY setzen:  openssl rand -hex 32
-docker compose up -d
-docker compose exec n8n n8n import:workflow --input=/workflows/01-ki-lead-responder.json
+cp .env.example .env                       # N8N_ENCRYPTION_KEY setzen: openssl rand -hex 32
+docker compose up -d                       # http://localhost:5678: Owner-Konto anlegen
+python3 ../../deploy/kunde.py --compose docker-compose.yml --basis-url http://localhost:5678 \
+  ausrollen beispiel --platzhalter-ok      # fragt Claude-Schlüssel, SMTP und IMAP ab
+../scripts/test_anfrage.sh beispiel        # Testanfrage; Freigabe-Mail geht an inhaber_email
 ```
 
-Dann in n8n (http://localhost:5678):
-
-1. **Credentials → New → Header Auth**: Name `x-api-key`, Value = dein
-   Claude-API-Schlüssel. Im Node „Claude analysiert“ auswählen.
-2. **Credentials → New → SMTP**: Postfach-Zugang. Im Node
-   „Freigabe-Mail an Inhaber“ auswählen und Absender (`fromEmail`) anpassen.
-3. Im Node **„Eingabe prüfen“** den Block `KONFIG` anpassen
-   (Firmenname, Branche, Leistungen, Ton, `inhaber_email`).
-4. Workflow **veröffentlichen** („Publish“, ab n8n 2.x statt „Activate“).
-   Per CLI: `docker compose exec n8n n8n publish:workflow --id=<ID>`;
-   das geht erst, wenn alle Credentials gesetzt sind.
-
-Testen:
-
-```bash
-./automation/scripts/test_anfrage.sh            # lokal, Production-URL
-./automation/scripts/test_anfrage.sh test       # während "Test workflow" läuft
-```
-
-## Geprüft
-
-End-to-End getestet mit n8n 2.50 (Node 24): Import, Publish, Webhook
-(200 bei gültiger, 400 bei ungültiger Anfrage), Claude-Request mit korrekten
-Headern/Body (gegen einen lokalen API-Mock), Freigabe-Mail per SMTP.
-Ein echter Lauf gegen die Claude API steht noch aus (braucht deinen Schlüssel).
+Für einen echten Test vorher in `kunden/beispiel/konfig.json` die Adressen
+(`inhaber_email`, `betreiber.*`) auf eigene Postfächer ändern und, ohne
+E-Mail-Postfach, `kanaele.email` auf `false` setzen.
 
 ## Entwicklung
 
-Die JavaScript-Logik der Code-Nodes liegt in `n8n/src/` und wird getestet,
-ohne n8n und ohne API-Kosten:
-
 ```bash
-node --test automation/n8n/tests/test_code_nodes.mjs
-python3 automation/n8n/build_workflows.py   # JSON neu bauen nach Änderungen in src/
+node --test automation/n8n/tests/test_code_nodes.mjs        # Code-Knoten und Build, ohne n8n, ohne Kosten
+python3 automation/n8n/build_workflows.py --alle            # nach Änderungen in src/ oder konfig.json
+python3 automation/n8n/build_workflows.py --alle --pruefen  # sind alle Builds aktuell?
+node --test automation/qualitaet/test/qualitaetstest.test.mjs   # Qualitätstest gegen eine Attrappe
 ```
 
-## Kosten
+Regeln:
+
+- Logik nur in `n8n/src/` ändern, nie in den gebauten Workflow-Dateien.
+- Jede Änderung an den Anweisungen für Claude (`src/claude_anfrage.js`) vor dem
+  Ausrollen mit dem Qualitätstest an mindestens einem Kunden prüfen.
+- IDs sind stabil (aus Kunde und Name berechnet): Neu ausrollen ersetzt die
+  Workflows, statt Kopien anzulegen.
+
+## Kosten pro Kunde
 
 | Posten | Kosten |
 |---|---|
-| n8n Community Edition (selbst gehostet) | CHF 0 + Server ca. CHF 5–10/Monat (kleiner VPS, z. B. bei einem Schweizer Hoster) |
-| Claude API, Modell `claude-opus-5-5`, effort `low` | grob 2–5 Cent pro Anfrage (≈1,5k Tokens rein, ≈1–2k raus inkl. Denken, bei 4 $/20 $ pro Mio.) |
-| Günstiger: `claude-haiku-5-5` (0,10 $/0,50 $ pro Mio.) | Bruchteil eines Cents – in `KONFIG.modell` umstellen, vorher an echten Anfragen prüfen |
+| n8n Community Edition | CHF 0 (selbst gehostet, ein Server für alle Kunden) |
+| Claude `claude-opus-5-5`, Aufwand `low` | Schätzung USD 0.02–0.05 pro Anfrage (2–5k Tokens rein, 1–2k raus inkl. Denken, bei USD 4/20 pro Mio.) |
+| bei 300 Anfragen im Monat | ca. CHF 8–12 |
+| günstiger: `claude-haiku-5-5` (USD 0.10/0.50 pro Mio.) | ein Bruchteil davon; nur nach bestandenem Qualitätstest umstellen |
 
-Bei 300 Anfragen im Monat sind das etwa CHF 6–15 API-Kosten (mit Haiku deutlich unter CHF 1).
-Die Tokens stehen im Feld `tokens` der Auswertung – so lässt sich das real messen.
+Gemessene Werte: Der Qualitätstest zeigt die Kosten pro Fall, die
+`[ABRECHNUNG]`-Mail die tatsächlichen Kosten pro Kunde und Monat.
 
-## Recht & Sicherheit (Schweiz, Kurzfassung, keine Rechtsberatung)
+## Recht und Sicherheit (Schweiz, Kurzfassung, keine Rechtsberatung)
 
 Ausführlich: `business/schweiz-checkliste.md`.
 
-- **Datenschutz (DSG)**: Formular mit Einwilligungs-Checkbox (`einwilligung`)
-  und Datenschutzerklärung, die die Übermittlung an Anthropic (USA) und die
-  Garantie nennt (Standardvertragsklauseln mit Swiss Addendum im DPA von
-  Anthropic). Mit jedem Kunden einen **Auftragsbearbeitungsvertrag**
-  (DSG Art. 9). n8n speichert erfolgreiche Ausführungen nicht
-  (`saveDataSuccessExecution: none`). Hosting in der Schweiz wählen.
-- **Praxen** (Berufsgeheimnis, StGB 321): Patientendaten nicht ohne Abklärung
-  über die US-API schicken – zum Start keine Praxen.
-- **KI-Transparenz**: In der Schweiz noch keine KI-Gesetzespflicht; der
-  Entwurf wird vom Inhaber geprüft und gesendet. Für Kunden in der EU gilt
-  zusätzlich EU AI Act Art. 50 (bei direkt antwortenden Bots: KI-Hinweis).
-- **Prompt-Injection**: Kundentext steht in `<anfrage>`-Tags und wird als Daten
-  behandelt; das Modell darf keine Preise/Termine zusagen, und nichts geht
-  ungeprüft raus.
-- **Sicherheit**: n8n regelmässig updaten, Port nur lokal oder hinter
-  HTTPS-Proxy, `.env` nie committen.
+- **Datenschutz (DSG):** Das Formular holt die Einwilligung ein; die
+  Datenschutzerklärung des Kunden nennt die Übermittlung an Anthropic (USA)
+  und die Garantie (Standardvertragsklauseln). Mit jedem Kunden einen
+  **Auftragsbearbeitungsvertrag** (DSG Art. 9). Anfragen werden nach der
+  Verarbeitung nicht gespeichert, die Statistik enthält nur Zahlen.
+- **Praxen** (Berufsgeheimnis, StGB 321): keine Patientendaten über die US-API,
+  zum Start keine Arzt-, Therapie- oder Anwaltskunden.
+- **KI-Transparenz:** In der Schweiz besteht noch keine KI-Gesetzespflicht;
+  der Inhaber prüft und sendet jede Antwort selbst. Für Kunden in der EU gilt
+  zusätzlich der EU AI Act (Art. 50 bei direkt antwortenden Bots).
+- **Prompt-Injection:** Der Anfragetext steht in eigenen Tags und gilt als Daten.
+  Versuche, die Regeln auszuhebeln, werden als Spam eingeordnet (Qualitätstest
+  prüft das mit dem Fall `injection`). Nichts geht ungeprüft raus.
+- **Betrieb:** Editor nur mit Zusatzpasswort und Zwei-Faktor-Anmeldung,
+  Zugangsdaten verschlüsselt in n8n, n8n auf Hauptversion 2 festgelegt,
+  monatliche Updates (`deploy/ANLEITUNG.md`).
 
-## Nächste Bausteine (geplant)
+## Nächste Bausteine (Erweiterungen ab CHF 490)
 
-- 02 Rechnungs-/Beleg-Erfassung (E-Mail-Anhang → Daten → Tabelle)
-- 03 Google-Bewertungen beantworten (Entwurf → Freigabe)
-- 04 Content-Pipeline für den Erklärkanal (Recherche → Skript → Freigabe)
+- Belege erfassen (Mail-Anhang → Daten → Tabelle für die Buchhaltung)
+- Google-Bewertungen beantworten (Entwurf → Freigabe)
+- Terminbestätigungen und Erinnerungen

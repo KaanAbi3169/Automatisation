@@ -1,26 +1,32 @@
-# n8n self-hosted (Community Edition, kostenlos, unbegrenzte Ausfuehrungen)
-# Start:  cp .env.example .env  &&  docker compose up -d
-# Dann:   http://localhost:5678  (beim ersten Aufruf Owner-Konto anlegen)
+# n8n lokal zum Ausprobieren (Community Edition, kostenlos).
+# Für den echten Betrieb mit HTTPS: deploy/ANLEITUNG.md
 #
-# Sicherheit: n8n regelmaessig updaten (2026 wurde eine kritische RCE-Luecke
-# veroeffentlicht). Update:  docker compose pull && docker compose up -d
+#   cp .env.example .env        # N8N_ENCRYPTION_KEY setzen: openssl rand -hex 32
+#   docker compose up -d
+#   http://localhost:5678       # beim ersten Aufruf Owner-Konto anlegen
+#
+# Beispielkunden einspielen (wie auf dem Server, aber mit dieser Compose-Datei, ohne sudo):
+#   python3 ../../deploy/kunde.py --compose docker-compose.yml --basis-url http://localhost:5678 \
+#     ausrollen beispiel --platzhalter-ok
+#   ../scripts/test_anfrage.sh beispiel
 services:
   n8n:
-    image: docker.n8n.io/n8nio/n8n:latest
+    # Hauptversion 2 festgelegt: getestet mit 2.50. Updates innerhalb von 2.x kommen mit "docker compose pull".
+    # Wechsel auf 3.x erst nach Test (deploy/ANLEITUNG.md, Abschnitt Aktualisieren).
+    image: docker.n8n.io/n8nio/n8n:2
     restart: unless-stopped
     ports:
-      - "127.0.0.1:5678:5678"   # nur lokal; oeffentlich nur hinter Reverse-Proxy mit HTTPS
+      - "127.0.0.1:5678:5678"   # nur auf diesem Rechner erreichbar
     env_file: .env
     environment:
-      - GENERIC_TIMEZONE=Europe/Berlin
-      - TZ=Europe/Berlin
+      - GENERIC_TIMEZONE=Europe/Zurich
+      - TZ=Europe/Zurich
       - N8N_DIAGNOSTICS_ENABLED=false
       - N8N_PERSONALIZATION_ENABLED=false
       - N8N_RUNNERS_ENABLED=true
       - N8N_BLOCK_ENV_ACCESS_IN_NODE=true
     volumes:
       - n8n_data:/home/node/.n8n
-      - ./workflows:/workflows:ro
 
 volumes:
   n8n_data:

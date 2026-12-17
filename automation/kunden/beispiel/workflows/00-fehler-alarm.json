@@ -1,0 +1,89 @@
+{
+  "id": "2879ac9cc01196ab",
+  "name": "00 Fehler-Alarm (beispiel)",
+  "nodes": [
+    {
+      "id": "f1",
+      "name": "Fehler aufgetreten",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "f2",
+      "name": "Alarm aufbereiten",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Erzeugt von automation/n8n/build_workflows.py für Kunde 'beispiel'. Nicht hier ändern:\n// Logik in automation/n8n/src/fehler_alarm.js, Einstellungen in automation/kunden/beispiel/konfig.json.\nconst KONFIG = {\n  \"kunde\": {\n    \"slug\": \"beispiel\",\n    \"firmenname\": \"Musterfirma Haustechnik GmbH\",\n    \"branche\": \"Sanitär- und Heizungsbetrieb\",\n    \"leistungen\": [\n      \"Heizungswartung und -reparatur\",\n      \"Badsanierung\",\n      \"Wärmepumpen-Beratung\",\n      \"Notdienst bei Wasserschäden\"\n    ],\n    \"einsatzgebiet\": \"Stadt Zürich und Agglomeration\",\n    \"ton\": \"freundlich, klar, per Sie\",\n    \"unterschrift\": \"Freundliche Grüsse\\nMusterfirma Haustechnik GmbH\",\n    \"inhaber_email\": \"inhaber@example.com\",\n    \"websites\": [\n      \"https://www.musterfirma.example\"\n    ],\n    \"wissen\": [\n      \"Besichtigungen und Offerten sind kostenlos.\",\n      \"Bürozeiten: Montag bis Freitag, 07:00–12:00 und 13:00–17:00 Uhr.\"\n    ],\n    \"notfall_hinweis\": \"Bei Wasserschäden ausserhalb der Bürozeiten erreichen Sie unseren Pikettdienst unter 044 000 00 00.\"\n  },\n  \"kanaele\": {\n    \"formular\": true,\n    \"formular_pfad\": \"anfrage\",\n    \"email\": true,\n    \"email_postfach\": \"INBOX\"\n  },\n  \"geschaeftszeiten\": {\n    \"tage\": [\n      1,\n      2,\n      3,\n      4,\n      5\n    ],\n    \"von\": \"07:00\",\n    \"bis\": \"17:00\"\n  },\n  \"ki\": {\n    \"modell\": \"claude-opus-5-5\",\n    \"aufwand\": \"low\",\n    \"preis_usd_pro_mio_tokens\": {\n      \"eingabe\": 4.0,\n      \"ausgabe\": 20.0\n    }\n  },\n  \"bericht\": {\n    \"monatsbericht\": true,\n    \"minuten_pro_anfrage\": 6,\n    \"kosten_anzeigen\": false,\n    \"usd_chf\": 0.8,\n    \"stille_alarm_tage\": 14\n  },\n  \"abrechnung\": {\n    \"an_betreiber\": true,\n    \"inklusive_anfragen\": 300,\n    \"preis_mehranfrage_chf\": 0.1\n  },\n  \"betreiber\": {\n    \"name\": \"AnfrageKlar\",\n    \"absender\": \"KI-Posteingang <assistent@example.ch>\",\n    \"alarm_email\": \"betrieb@example.ch\"\n  },\n  \"server\": {\n    \"domain\": \"example.ch\"\n  }\n};\n\n// ---- Gemeinsame Hilfsfunktionen (der Build kopiert sie in jeden Code-Node) ----\nconst ZEITZONE = 'Europe/Zurich';\nconst WOCHENTAGE = { Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6, Sun: 7 };\nconst MONATSNAMEN = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli',\n  'August', 'September', 'Oktober', 'November', 'Dezember'];\nconst KATEGORIEN = {\n  angebotsanfrage: 'Angebotsanfrage',\n  terminwunsch: 'Terminwunsch',\n  notfall: 'Notfall',\n  reklamation: 'Reklamation',\n  frage: 'Frage',\n  bewerbung: 'Bewerbung',\n  werbung: 'Werbung/Lieferant',\n  spam: 'Spam',\n  sonstiges: 'Sonstiges',\n};\nconst KANAELE = { formular: 'Website-Formular', email: 'E-Mail' };\n\n// Datum in Schweizer Ortszeit zerlegen (Sommer-/Winterzeit inklusive).\nfunction zeitTeile(datum) {\n  const teile = {};\n  const format = new Intl.DateTimeFormat('en-US', {\n    timeZone: ZEITZONE, year: 'numeric', month: 'numeric', day: 'numeric',\n    hour: 'numeric', minute: 'numeric', weekday: 'short', hourCycle: 'h23',\n  });\n  for (const teil of format.formatToParts(datum)) teile[teil.type] = teil.value;\n  return {\n    jahr: Number(teile.year), monat: Number(teile.month), tag: Number(teile.day),\n    stunde: Number(teile.hour), minute: Number(teile.minute), wochentag: WOCHENTAGE[teile.weekday],\n  };\n}\n\nfunction monatSchluessel(jahr, monat) {\n  return `${jahr}-${String(monat).padStart(2, '0')}`;\n}\n\nfunction vormonat(jahr, monat) {\n  return monat === 1 ? [jahr - 1, 12] : [jahr, monat - 1];\n}\n\nfunction monatName(schluessel) {\n  const [jahr, monat] = schluessel.split('-').map(Number);\n  return `${MONATSNAMEN[monat - 1]} ${jahr}`;\n}\n\nfunction datumZeit(datum) {\n  return new Intl.DateTimeFormat('de-CH', { timeZone: ZEITZONE, dateStyle: 'medium', timeStyle: 'short' }).format(datum);\n}\n\nfunction zahl(wert, stellen = 0) {\n  return new Intl.NumberFormat('de-CH', { minimumFractionDigits: stellen, maximumFractionDigits: stellen }).format(wert);\n}\n\nfunction inGeschaeftszeit(datum, zeiten) {\n  if (!zeiten) return true;\n  const z = zeitTeile(datum);\n  if (!zeiten.tage.includes(z.wochentag)) return false;\n  const minuten = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };\n  const jetzt = z.stunde * 60 + z.minute;\n  return jetzt >= minuten(zeiten.von) && jetzt < minuten(zeiten.bis);\n}\n\n// Text sicher in HTML einsetzen (Kundentext kann beliebige Zeichen enthalten).\nfunction html(text) {\n  const ersatz = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' };\n  return String(text ?? '').replace(/[&<>\"']/g, (zeichen) => ersatz[zeichen]);\n}\n\nfunction absatz(text) {\n  return html(text).replace(/\\r?\\n/g, '<br>');\n}\n\n// Rahmen fuer alle HTML-Mails: schlicht, gut lesbar, auch in Outlook.\nfunction htmlMail(titel, inhalt, fusszeile) {\n  return [\n    '<!DOCTYPE html><html lang=\"de-CH\"><head><meta charset=\"utf-8\">',\n    `<title>${html(titel)}</title></head>`,\n    '<body style=\"margin:0;padding:24px;background:#e9edf1;font-family:Arial,Helvetica,sans-serif;color:#1b2a3b;\">',\n    '<div style=\"max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #c9d2db;border-radius:6px;padding:24px;\">',\n    inhalt,\n    `<p style=\"margin:24px 0 0;font-size:12px;color:#5b6b7c;\">${absatz(fusszeile)}</p>`,\n    '</div></body></html>',\n  ].join('\\n');\n}\n// ---- Ende gemeinsame Hilfsfunktionen ----\n\n// Code-Node \"Alarm aufbereiten\" (Modus: Run Once for All Items)\n// Läuft im Fehler-Workflow, wenn ein anderer Workflow dieses Kunden scheitert.\n// Die Alarm-Mail geht an den Betreiber (dich), nicht an den Kunden.\nconst e = $json.execution ?? null;\nconst t = $json.trigger ?? null;\nconst w = $json.workflow ?? {};\nconst fehler = e?.error ?? t?.error ?? {};\nconst knoten = e?.lastNodeExecuted ?? '';\n\nconst tipps = [];\nif (/mail|smtp|bericht|hinweis|freigabe/i.test(knoten)) {\n  tipps.push('SMTP-Zugang prüfen (Passwort geändert? Postfach voll? Versandlimit erreicht?).');\n}\nif (/e-mail eingehend|imap/i.test(knoten) || t) {\n  tipps.push('IMAP-Zugang des KI-Postfachs prüfen (Passwort, Server, Port).');\n}\nif (/claude/i.test(knoten)) {\n  tipps.push('Claude API prüfen: Schlüssel gültig? Ausgabenlimit in der Console erreicht?');\n}\ntipps.push('Fehlgeschlagene Ausführung in n8n öffnen (Menü \"Executions\"), Ursache beheben, Workflow testen.');\n\nconst text = [\n  `Kunde: ${KONFIG.kunde.firmenname} (${KONFIG.kunde.slug})`,\n  `Workflow: ${w.name ?? '-'} (ID ${w.id ?? '-'})`,\n  `Zeit: ${datumZeit(new Date())}`,\n  t ? 'Fehler beim Start eines Triggers (z. B. Postfach nicht erreichbar)' : `Fehler im Knoten: ${knoten || '-'}`,\n  `Meldung: ${String(fehler.message ?? '-').slice(0, 500)}`,\n  fehler.description ? `Details: ${String(fehler.description).slice(0, 500)}` : '',\n  e?.url ? `Ausführung ansehen: ${e.url}` : '',\n  '',\n  'Was tun?',\n  ...tipps.map((tipp, i) => `${i + 1}. ${tipp}`),\n  '',\n  'Hinweis: Fehlgeschlagene Ausführungen enthalten unter Umständen Personendaten und werden nach 14 Tagen automatisch gelöscht.',\n].filter((zeile, i, alle) => zeile !== '' || alle[i - 1] !== '').join('\\n');\n\nreturn [{\n  json: {\n    an: KONFIG.betreiber.alarm_email,\n    betreff: `[ALARM] ${KONFIG.kunde.firmenname}: ${w.name ?? 'Workflow'} fehlgeschlagen`.slice(0, 180),\n    text,\n  },\n}];\n"
+      }
+    },
+    {
+      "id": "f3",
+      "name": "Alarm senden",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "fromEmail": "KI-Posteingang <assistent@example.ch>",
+        "toEmail": "={{ $json.an }}",
+        "subject": "={{ $json.betreff }}",
+        "emailFormat": "text",
+        "text": "={{ $json.text }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "smtp": {
+          "id": "bbf812e58df99cdd",
+          "name": "SMTP Versand (beispiel)"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Fehler aufgetreten": {
+      "main": [
+        [
+          {
+            "node": "Alarm aufbereiten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alarm aufbereiten": {
+      "main": [
+        [
+          {
+            "node": "Alarm senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Zurich",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "all",
+    "saveManualExecutions": false
+  },
+  "pinData": {},
+  "active": false
+}

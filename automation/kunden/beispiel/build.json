@@ -1,0 +1,39 @@
+{
+  "kunde": "beispiel",
+  "firmenname": "Musterfirma Haustechnik GmbH",
+  "webhook_url": "https://n8n.example.ch/webhook/beispiel-anfrage",
+  "workflows": [
+    {
+      "datei": "workflows/00-fehler-alarm.json",
+      "id": "2879ac9cc01196ab",
+      "name": "00 Fehler-Alarm (beispiel)",
+      "veroeffentlichen": true
+    },
+    {
+      "datei": "workflows/01-posteingang.json",
+      "id": "958253bebccbad36",
+      "name": "01 KI-Posteingang (beispiel)",
+      "veroeffentlichen": true
+    }
+  ],
+  "zugangsdaten": [
+    {
+      "zweck": "claude",
+      "typ": "httpHeaderAuth",
+      "id": "f4dcb86102263f76",
+      "name": "Claude API (beispiel)"
+    },
+    {
+      "zweck": "smtp",
+      "typ": "smtp",
+      "id": "bbf812e58df99cdd",
+      "name": "SMTP Versand (beispiel)"
+    },
+    {
+      "zweck": "imap",
+      "typ": "imap",
+      "id": "c44bb93ce6d04c44",
+      "name": "IMAP Posteingang (beispiel)"
+    }
+  ]
+}

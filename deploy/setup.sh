@@ -1,20 +1,23 @@
 #!/usr/bin/env bash
 # Einmalige Einrichtung eines frischen Servers (Ubuntu 24.04 oder Debian 12) als root.
-#   sudo ./deploy/setup.sh anfrageklar.ch admin@anfrageklar.ch
-# Darf mehrfach laufen: vorhandene .env und Daten bleiben erhalten.
+#   sudo bash deploy/setup.sh deine-domain.ch deine@email.ch
+# Darf mehrfach laufen: vorhandene .env, Kundenordner und Daten bleiben erhalten.
+# Danach Kunden einspielen: sudo python3 deploy/kunde.py ausrollen <kunde>
 set -euo pipefail
 
 DOMAIN="${1:-}"
 ACME_EMAIL="${2:-}"
 HIER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(dirname "$HIER")"
+EIGENER_KUNDE="betreiber"   # Kundenordner für die Anfragen über deine eigene Website
 
 schritt() { printf '\n\033[1;34m==> %s\033[0m\n' "$*"; }
 fehler() { printf '\033[1;31mFehler: %s\033[0m\n' "$*" >&2; exit 1; }
 
-[[ $EUID -eq 0 ]] || fehler "Bitte als root ausführen: sudo $0 DOMAIN E-MAIL"
-[[ -n "$DOMAIN" && -n "$ACME_EMAIL" ]] || fehler "Aufruf: sudo $0 deine-domain.ch deine@email.ch"
+[[ $EUID -eq 0 ]] || fehler "Bitte als root ausführen: sudo bash $0 DOMAIN E-MAIL"
+[[ -n "$DOMAIN" && -n "$ACME_EMAIL" ]] || fehler "Aufruf: sudo bash $0 deine-domain.ch deine@email.ch"
 [[ "$DOMAIN" =~ ^[a-z0-9.-]+\.[a-z]{2,}$ ]] || fehler "Domain sieht ungültig aus (ohne https:// und ohne www): $DOMAIN"
+# shellcheck source=/dev/null
 . /etc/os-release
 [[ "$ID" == "ubuntu" || "$ID" == "debian" ]] || fehler "Getestet für Ubuntu/Debian, gefunden: $ID"
 
@@ -22,7 +25,7 @@ schritt "System aktualisieren und Grundpakete installieren"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -q
 apt-get upgrade -yq
-apt-get install -yq ca-certificates curl gnupg ufw unattended-upgrades dnsutils
+apt-get install -yq ca-certificates curl gnupg ufw unattended-upgrades dnsutils python3 openssl
 dpkg-reconfigure -f noninteractive unattended-upgrades   # Sicherheitsupdates automatisch
 
 schritt "Docker installieren (offizielle Paketquelle)"
@@ -51,20 +54,34 @@ if [[ ! -f .env ]]; then
   sed -i "s|^N8N_ENCRYPTION_KEY=.*|N8N_ENCRYPTION_KEY=$(openssl rand -hex 32)|" .env
 fi
 sed -i "s|^DOMAIN=.*|DOMAIN=$DOMAIN|; s|^ACME_EMAIL=.*|ACME_EMAIL=$ACME_EMAIL|" .env
+grep -q '^EDITOR_BENUTZER=' .env || echo 'EDITOR_BENUTZER=betreiber' >> .env
+grep -q '^EDITOR_PASSWORT_HASH=' .env || echo 'EDITOR_PASSWORT_HASH=' >> .env
 chmod 600 .env
 
-schritt "Website mit n8n verbinden"
+schritt "Website mit dem eigenen Posteingang verbinden"
+# Vor jedem docker-Befehl anlegen: sonst legt Docker an dieser Stelle einen Ordner an.
 cat > "$HIER/config.js" <<EOF
-// Von deploy/setup.sh erzeugt.
+// Von deploy/setup.sh erzeugt. Kundenordner: automation/kunden/$EIGENER_KUNDE/
 window.ANFRAGEKLAR = {
-  WEBHOOK_URL: "https://n8n.$DOMAIN/webhook/anfrage",
+  WEBHOOK_URL: "https://n8n.$DOMAIN/webhook/$EIGENER_KUNDE-anfrage",
 };
 EOF
-mkdir -p import
-# Workflow so vorbereiten, dass nur die eigene Website Anfragen schicken darf (CORS)
-sed "s|\"allowedOrigins\": \"\\*\"|\"allowedOrigins\": \"https://$DOMAIN\"|" \
-  "$REPO/automation/n8n/workflows/01-ki-lead-responder.json" > import/01-ki-lead-responder.json
-grep -q "https://$DOMAIN" import/01-ki-lead-responder.json || fehler "CORS-Einstellung im Workflow nicht gefunden"
+mkdir -p "$REPO/automation/kunden"
+
+schritt "Editor-Passwort (zusätzlicher Schutz vor dem n8n-Editor; Formulare bleiben öffentlich)"
+docker compose pull -q
+EDITOR_PASSWORT=""
+if grep -q '^EDITOR_PASSWORT_HASH=$' .env; then
+  EDITOR_PASSWORT="$(openssl rand -base64 24 | tr -d '/+=' | cut -c1-24)"
+  # Passwort über die Standardeingabe, damit es nicht in der Prozessliste steht
+  HASH="$(printf '%s\n' "$EDITOR_PASSWORT" | docker run --rm -i caddy:2 caddy hash-password | tail -n1)"
+  [[ "$HASH" == \$2* ]] || fehler "Passwort-Hash konnte nicht erzeugt werden"
+  # base64, damit keine $-Zeichen in der .env stehen (Caddy akzeptiert beide Formen)
+  sed -i "s|^EDITOR_PASSWORT_HASH=.*|EDITOR_PASSWORT_HASH=$(printf '%s' "$HASH" | base64 -w0)|" .env
+  echo "  Neues Editor-Passwort erzeugt (wird am Ende angezeigt)."
+else
+  echo "  Vorhanden. Neues Passwort: Zeile EDITOR_PASSWORT_HASH= in deploy/.env leeren, setup.sh erneut starten."
+fi
 
 schritt "DNS prüfen"
 IP="$(curl -fsS4 https://api.ipify.org || true)"
@@ -79,19 +96,7 @@ for name in "$DOMAIN" "www.$DOMAIN" "n8n.$DOMAIN"; do
 done
 
 schritt "Dienste starten"
-docker compose pull -q
-docker compose up -d
-
-schritt "Workflow in n8n importieren"
-for i in $(seq 1 30); do
-  docker compose exec -T n8n n8n --version >/dev/null 2>&1 && break
-  sleep 2
-done
-if docker compose exec -T n8n n8n list:workflow 2>/dev/null | grep -q "KI-Lead-Responder"; then
-  echo "  Workflow ist schon vorhanden – nicht erneut importiert."
-else
-  docker compose exec -T n8n n8n import:workflow --input=/import/01-ki-lead-responder.json
-fi
+docker compose up -d   # übernimmt geänderte Einstellungen aus .env automatisch
 
 schritt "Tägliche Sicherung einrichten (03:15 Uhr, 14 Tage aufbewahrt)"
 chmod +x "$HIER/backup.sh"
@@ -102,10 +107,22 @@ cat <<EOF
 $(printf '\033[1;32m')Fertig.$(printf '\033[0m')
 
   Website:  https://$DOMAIN
-  n8n:      https://n8n.$DOMAIN   (beim ersten Aufruf Owner-Konto anlegen)
+  n8n:      https://n8n.$DOMAIN
+EOF
+if [[ -n "$EDITOR_PASSWORT" ]]; then
+  cat <<EOF
 
-Weiter mit Schritt 6 in deploy/ANLEITUNG.md (Zugangsdaten in n8n eintragen,
-Workflow veröffentlichen, testen).
+  Editor-Passwort (der Browser fragt zuerst danach, dann kommt der n8n-Login):
+    Benutzer: betreiber
+    Passwort: $EDITOR_PASSWORT
+  Jetzt im Passwort-Manager speichern. Es wird nicht noch einmal angezeigt.
+EOF
+fi
+cat <<EOF
+
+Weiter mit deploy/ANLEITUNG.md, Schritte 8 bis 10:
+  1. n8n öffnen, Owner-Konto anlegen, Zwei-Faktor-Anmeldung einschalten
+  2. Eigenen Posteingang einspielen: sudo python3 deploy/kunde.py ausrollen $EIGENER_KUNDE
 
 WICHTIG: Sichere die Datei $HIER/.env an einem zweiten Ort
 (z. B. Passwort-Manager). Ohne N8N_ENCRYPTION_KEY sind gespeicherte

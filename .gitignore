@@ -5,3 +5,13 @@ __pycache__/
 deploy/.env
 deploy/config.js
 deploy/import/
+
+# Echte Kundendaten nie ins Repository (es ist öffentlich sichtbar).
+# Versioniert werden nur die Anleitung und der Beispielkunde.
+automation/kunden/*
+!automation/kunden/README.md
+!automation/kunden/beispiel/
+automation/kunden/beispiel/qualitaet/
+
+# Echte Verkaufs-Pipeline (enthält Namen von Firmen und Ansprechpersonen)
+business/pipeline.csv

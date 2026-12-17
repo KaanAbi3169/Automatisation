@@ -1,0 +1,66 @@
+<!--
+  Kontaktformular für {{FIRMENNAME}}: an den KI-Posteingang angeschlossen.
+  Einbauen: diesen ganzen Block an der gewünschten Stelle der Website einfügen.
+  Das Aussehen übernimmt die Website (die Klassen beginnen mit "ki-").
+  Pflicht vor dem Livegang: Die Datenschutzerklärung der Website muss die
+  Bearbeitung mit KI erwähnen (Textbaustein in business/vertraege/avv-vorlage.md).
+-->
+<form class="ki-anfrage" data-ziel="{{WEBHOOK_URL}}" novalidate>
+  <p>
+    <label for="ki-name">Name</label>
+    <input id="ki-name" name="name" autocomplete="name" required>
+  </p>
+  <p>
+    <label for="ki-email">E-Mail</label>
+    <input id="ki-email" name="email" type="email" autocomplete="email" required>
+  </p>
+  <p>
+    <label for="ki-telefon">Telefon (freiwillig)</label>
+    <input id="ki-telefon" name="telefon" type="tel" autocomplete="tel">
+  </p>
+  <p>
+    <label for="ki-nachricht">Ihre Anfrage</label>
+    <textarea id="ki-nachricht" name="nachricht" rows="6" maxlength="5000" required></textarea>
+  </p>
+  <!-- Schutz vor Spam-Bots: für Menschen unsichtbar, muss leer bleiben. -->
+  <p style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden;" aria-hidden="true">
+    <label for="ki-hp">Bitte leer lassen</label>
+    <input id="ki-hp" name="hp_url" tabindex="-1" autocomplete="off">
+  </p>
+  <p>
+    <input id="ki-einwilligung" name="einwilligung" type="checkbox" required>
+    <label for="ki-einwilligung">Ich bin einverstanden, dass meine Angaben zur Bearbeitung der Anfrage verwendet werden. Mehr dazu in der <a href="/datenschutz">Datenschutzerklärung</a>.</label>
+  </p>
+  <p><button type="submit">Anfrage senden</button></p>
+  <p class="ki-status" role="status" aria-live="polite"></p>
+</form>
+<script>
+  (() => {
+    const form = document.currentScript.previousElementSibling;
+    const status = form.querySelector(".ki-status");
+    const knopf = form.querySelector("button[type=submit]");
+    form.addEventListener("submit", async (ereignis) => {
+      ereignis.preventDefault();
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+      knopf.disabled = true;
+      status.textContent = "Wird gesendet …";
+      try {
+        const antwort = await fetch(form.dataset.ziel, { method: "POST", body: new URLSearchParams(new FormData(form)) });
+        const daten = await antwort.json().catch(() => ({}));
+        if (antwort.ok) {
+          form.reset();
+          status.textContent = "Danke! Ihre Anfrage ist eingegangen. Wir melden uns so schnell wie möglich.";
+        } else {
+          status.textContent = `Nicht gesendet: ${(daten.fehler || ["Serverfehler"]).join(", ")}. Bitte prüfen und erneut senden.`;
+        }
+      } catch (fehler) {
+        status.textContent = "Nicht gesendet: keine Verbindung. Bitte später erneut versuchen oder uns direkt anrufen.";
+      } finally {
+        knopf.disabled = false;
+      }
+    });
+  })();
+</script>
