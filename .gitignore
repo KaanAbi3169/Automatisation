@@ -2,3 +2,6 @@
 automation/n8n/.env
 node_modules/
 __pycache__/
+deploy/.env
+deploy/config.js
+deploy/import/

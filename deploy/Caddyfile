@@ -1,0 +1,46 @@
+# Caddy holt und erneuert die HTTPS-Zertifikate automatisch (Let's Encrypt).
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN}, www.{$DOMAIN} {
+	@www host www.{$DOMAIN}
+	redir @www https://{$DOMAIN}{uri} permanent
+
+	encode zstd gzip
+
+	# Interne Dateien der Website nicht ausliefern
+	handle /README.md {
+		respond 404
+	}
+	# config.js kommt aus deploy/ (von setup.sh erzeugt), der Rest aus website/
+	handle /config.js {
+		root * /srv/config
+		file_server
+	}
+	handle {
+		root * /srv/website
+		file_server
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Content-Security-Policy "default-src 'self'; connect-src 'self' https://n8n.{$DOMAIN}; img-src 'self' data:; frame-ancestors 'none'"
+		-Server
+	}
+	log {
+		output discard
+	}
+}
+
+n8n.{$DOMAIN} {
+	reverse_proxy n8n:5678
+	encode zstd gzip
+	header -Server
+	log {
+		output discard
+	}
+}

@@ -29,7 +29,12 @@ den Entwurf und sendet selbst. Das ist Absicht: weniger Haftungsrisiko, keine
 falschen Zusagen, und KI-Kennzeichnung nach Art. 50 AI Act bleibt einfach
 (menschliche redaktionelle Kontrolle).
 
-## Einrichtung (ca. 30 Minuten)
+## Einrichtung
+
+**Für den echten Betrieb mit Website und HTTPS: `deploy/ANLEITUNG.md`.**
+Die folgenden Schritte sind für einen lokalen Test auf deinem Rechner.
+
+### Lokal (ca. 30 Minuten)
 
 Voraussetzungen: Docker, ein Claude-API-Schlüssel (console.anthropic.com),
 ein SMTP-Postfach zum Versenden.
