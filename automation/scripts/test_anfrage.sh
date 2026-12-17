@@ -11,9 +11,9 @@ curl -sS -X POST "$BASIS/$PFAD/anfrage" \
   -H "Content-Type: application/json" \
   -d '{
     "name": "Erika Muster",
-    "email": "erika@example.de",
-    "telefon": "0151 0000000",
-    "nachricht": "Guten Tag, unsere Heizung ist seit heute Morgen aus und es wird kalt. Koennen Sie heute noch vorbeikommen? Wir wohnen in Koeln-Ehrenfeld.",
+    "email": "erika@example.ch",
+    "telefon": "079 000 00 00",
+    "nachricht": "Guten Tag, unsere Heizung ist seit heute Morgen aus und es wird kalt. Koennen Sie heute noch vorbeikommen? Wir wohnen in Zuerich-Oerlikon.",
     "einwilligung": true
   }'
 echo

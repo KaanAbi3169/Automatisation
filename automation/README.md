@@ -12,7 +12,7 @@ Dieser Workflow ist gleichzeitig
 ## Was er macht
 
 ```
-Kontaktformular ─► Webhook ─► Eingabe prüfen (DSGVO-Einwilligung, Pflichtfelder)
+Kontaktformular ─► Webhook ─► Eingabe prüfen (Einwilligung, Pflichtfelder)
                                   │ ungültig ─► HTTP 400 an Formular
                                   ▼ gültig
                          "Danke, eingegangen" an Formular (sofort)
@@ -82,28 +82,33 @@ python3 automation/n8n/build_workflows.py   # JSON neu bauen nach Änderungen in
 
 | Posten | Kosten |
 |---|---|
-| n8n Community Edition (selbst gehostet) | 0 € + Server ca. 4–7 €/Monat (z. B. kleiner VPS) |
+| n8n Community Edition (selbst gehostet) | CHF 0 + Server ca. CHF 5–10/Monat (kleiner VPS, z. B. bei einem Schweizer Hoster) |
 | Claude API, Modell `claude-opus-5-5`, effort `low` | grob 2–5 Cent pro Anfrage (≈1,5k Tokens rein, ≈1–2k raus inkl. Denken, bei 4 $/20 $ pro Mio.) |
 | Günstiger: `claude-haiku-5-5` (0,10 $/0,50 $ pro Mio.) | Bruchteil eines Cents – in `KONFIG.modell` umstellen, vorher an echten Anfragen prüfen |
 
-Bei 300 Anfragen im Monat sind das etwa 6–15 € API-Kosten (mit Haiku deutlich unter 1 €).
+Bei 300 Anfragen im Monat sind das etwa CHF 6–15 API-Kosten (mit Haiku deutlich unter CHF 1).
 Die Tokens stehen im Feld `tokens` der Auswertung – so lässt sich das real messen.
 
-## Recht & Sicherheit (Kurzfassung, keine Rechtsberatung)
+## Recht & Sicherheit (Schweiz, Kurzfassung, keine Rechtsberatung)
 
-- **DSGVO**: Formular braucht Einwilligungs-Checkbox (`einwilligung`) und
-  Datenschutzhinweis, dass Anfragen per KI-Dienst (Anthropic, USA, EU-US DPF)
-  verarbeitet werden. Mit dem Kunden einen **AV-Vertrag** schließen; selbst
-  einen mit Anthropic/Hoster. n8n speichert erfolgreiche Ausführungen nicht
-  (`saveDataSuccessExecution: none`).
-- **AI Act Art. 50**: Entwurf wird von einem Menschen geprüft; die Freigabe-Mail
-  ist als „KI-gestützt“ markiert. Wer später direkt automatisch antworten
-  lässt, muss das gegenüber dem Endkunden offenlegen.
+Ausführlich: `business/schweiz-checkliste.md`.
+
+- **Datenschutz (DSG)**: Formular mit Einwilligungs-Checkbox (`einwilligung`)
+  und Datenschutzerklärung, die die Übermittlung an Anthropic (USA) und die
+  Garantie nennt (Standardvertragsklauseln mit Swiss Addendum im DPA von
+  Anthropic). Mit jedem Kunden einen **Auftragsbearbeitungsvertrag**
+  (DSG Art. 9). n8n speichert erfolgreiche Ausführungen nicht
+  (`saveDataSuccessExecution: none`). Hosting in der Schweiz wählen.
+- **Praxen** (Berufsgeheimnis, StGB 321): Patientendaten nicht ohne Abklärung
+  über die US-API schicken – zum Start keine Praxen.
+- **KI-Transparenz**: In der Schweiz noch keine KI-Gesetzespflicht; der
+  Entwurf wird vom Inhaber geprüft und gesendet. Für Kunden in der EU gilt
+  zusätzlich EU AI Act Art. 50 (bei direkt antwortenden Bots: KI-Hinweis).
 - **Prompt-Injection**: Kundentext steht in `<anfrage>`-Tags und wird als Daten
   behandelt; das Modell darf keine Preise/Termine zusagen, und nichts geht
   ungeprüft raus.
-- **Sicherheit**: n8n regelmäßig updaten, Port nur lokal oder hinter HTTPS-Proxy,
-  `.env` nie committen.
+- **Sicherheit**: n8n regelmässig updaten, Port nur lokal oder hinter
+  HTTPS-Proxy, `.env` nie committen.
 
 ## Nächste Bausteine (geplant)
 

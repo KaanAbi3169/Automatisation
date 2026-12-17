@@ -3,7 +3,7 @@
 Statische Landingpage mit interaktiver Demo und Kontaktformular, das an den
 n8n-Workflow `01 KI-Lead-Responder` sendet. Kein Build-Schritt, kein Framework,
 keine Cookies, kein Tracking, keine externen Server (Schrift selbst gehostet,
-daher kein Google-Fonts-DSGVO-Problem).
+daher keine Datenübermittlung an Google; Cookie-Banner entfällt).
 
 | Datei | Zweck |
 |---|---|
@@ -16,12 +16,12 @@ daher kein Google-Fonts-DSGVO-Problem).
 
 ## Vor dem Veröffentlichen
 
-1. **Name prüfen**: „Anfrageklar“ ist ein Arbeitstitel. Beim DPMA
-   (register.dpma.de) und per Websuche auf Marken-Kollisionen prüfen, Domain
+1. **Name prüfen**: „Anfrageklar“ ist ein Arbeitstitel. Im Markenregister
+   (Swissreg, www.swissreg.ch, und bei Kunden in DE zusätzlich DPMA) und per Websuche auf Marken-Kollisionen prüfen, Domain
    sichern. Name kommt in allen HTML-Dateien vor (`grep -rl Anfrageklar`).
 2. **Impressum/Datenschutz** ausfüllen, rechtlich prüfen lassen.
-3. **Preise und Steuerhinweis** in `index.html` an deine Situation anpassen
-   (der § 19-Hinweis gilt nur als Kleinunternehmer).
+3. **Preise** in `index.html` anpassen. Ab MWST-Pflicht (CHF 100'000 Umsatz)
+   Preise «exkl. MWST» kennzeichnen.
 4. **`config.js`**: `WEBHOOK_URL` = öffentliche HTTPS-URL deines n8n-Webhooks.
    n8n muss dafür öffentlich erreichbar sein (Reverse-Proxy mit HTTPS).
 5. **CORS**: Im Webhook-Node „Anfrage eingehend“ unter Options
@@ -32,8 +32,8 @@ daher kein Google-Fonts-DSGVO-Problem).
 
 ## Hosten
 
-Jeder statische Webspace reicht (Ordner hochladen). Für DSGVO am einfachsten:
-Hoster mit Sitz und Servern in der EU, AV-Vertrag abschließen.
+Jeder statische Webspace reicht (Ordner hochladen). Am einfachsten für den
+Datenschutz: Hoster mit Servern in der Schweiz, Auftragsbearbeitungsvertrag abschliessen.
 
 Lokal ansehen:
 

@@ -7,14 +7,14 @@
       titel: "Heizung ausgefallen",
       von: "Erika Muster",
       zeit: "Mo, 06:42",
-      text: "Guten Morgen, unsere Heizung ist seit heute Nacht komplett aus und es wird kalt im Haus. Wir haben ein kleines Kind. Können Sie heute noch jemanden schicken? Wir wohnen in Köln-Ehrenfeld.",
+      text: "Guten Morgen, unsere Heizung ist seit heute Nacht komplett aus und es wird kalt im Haus. Wir haben ein kleines Kind. Können Sie heute noch jemanden schicken? Wir wohnen in Zürich-Oerlikon.",
       analyse: {
         kategorie: "notfall",
         dringlichkeit: 5,
         naechster_schritt: "Heute Vormittag zurückrufen und Notdienst einplanen.",
         fehlende_infos: ["genaue Adresse", "Heizungsmodell"],
         antwort_entwurf:
-          "Guten Morgen Frau Muster,\n\ndanke für Ihre Nachricht – ein Heizungsausfall mit kleinem Kind hat bei uns Vorrang. Wir rufen Sie heute Vormittag an, um einen Termin abzustimmen.\n\nDamit unser Monteur passend vorbereitet ist: Senden Sie uns bitte Ihre genaue Adresse und, falls zur Hand, Hersteller und Modell der Heizung (steht meist auf dem Typenschild).\n\nMit freundlichen Grüßen\nMusterfirma GmbH",
+          "Guten Morgen Frau Muster,\n\ndanke für Ihre Nachricht – ein Heizungsausfall mit kleinem Kind hat bei uns Vorrang. Wir rufen Sie heute Vormittag an, um einen Termin abzustimmen.\n\nDamit unser Monteur passend vorbereitet ist: Senden Sie uns bitte Ihre genaue Adresse und, falls zur Hand, Hersteller und Modell der Heizung (steht meist auf dem Typenschild).\n\nMit freundlichen Grüssen\nMusterfirma GmbH",
       },
     },
     {
@@ -25,10 +25,10 @@
       analyse: {
         kategorie: "angebotsanfrage",
         dringlichkeit: 2,
-        naechster_schritt: "Vor-Ort-Termin für Aufmaß vorschlagen, danach Angebot.",
+        naechster_schritt: "Vor-Ort-Termin für Aufmass vorschlagen, danach Angebot.",
         fehlende_infos: ["Adresse", "Fotos vom Bad", "Etage / Zugang"],
         antwort_entwurf:
-          "Hallo Herr Becker,\n\nvielen Dank für Ihre Anfrage zur Badsanierung. Für ein verlässliches Angebot schauen wir uns das Bad gerne vor Ort an und nehmen Maß.\n\nSchicken Sie uns dafür bitte Ihre Adresse und ein paar Fotos vom jetzigen Bad. Dann melden wir uns mit Terminvorschlägen für die Besichtigung.\n\nMit freundlichen Grüßen\nMusterfirma GmbH",
+          "Hallo Herr Becker,\n\nvielen Dank für Ihre Anfrage zur Badsanierung. Für ein verlässliches Angebot schauen wir uns das Bad gerne vor Ort an und nehmen Mass.\n\nSchicken Sie uns dafür bitte Ihre Adresse und ein paar Fotos vom jetzigen Bad. Dann melden wir uns mit Terminvorschlägen für die Besichtigung.\n\nMit freundlichen Grüssen\nMusterfirma GmbH",
       },
     },
     {

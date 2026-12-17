@@ -6,10 +6,11 @@ oder Anpassungsentscheidung (siehe unten), nicht einfach weitermachen.
 
 ## Woche 1–2: Fundament
 
-- [ ] Nische festlegen: **eine** Branche (Vorschlag: Handwerk SHK/Elektro, Physio-/Zahnarztpraxen, Hausverwaltungen)
-- [ ] Gewerbe anmelden (20–60 €), Fragebogen steuerliche Erfassung (ELSTER), Kleinunternehmerregelung prüfen
-- [ ] Ggf. Arbeitgeber über Nebentätigkeit informieren
-- [ ] Impressum-Lösung ohne Privatadresse klären, Datenschutzerklärung, Markenname + Domain
+- [ ] Nische festlegen: **eine** Branche in der Schweiz (Vorschlag: Sanitär/Heizung, Elektro, Garagen, Hausverwaltungen – Praxen wegen Berufsgeheimnis zum Start meiden)
+- [ ] Arbeitsvertrag auf Nebenbeschäftigung prüfen, ggf. Arbeitgeber informieren (OR 321a)
+- [ ] 1–2 h Treuhand-Beratung: Status, AHV, Steuern (siehe `business/schweiz-checkliste.md`)
+- [ ] Geschäftskonto, QR-Rechnungsvorlage; AHV-Anmeldung bei der Ausgleichskasse, sobald erste Offerte/Rechnung vorliegt
+- [ ] Impressum-Adresse klären (Geschäfts-/Domiziladresse statt Privatadresse), Datenschutzerklärung, Markenname + .ch-Domain
 - [ ] Claude-API-Konto, Server (VPS) oder lokales Docker, n8n starten (`automation/README.md`)
 - [ ] Workflow 01 importieren und mit 10 echten/realistischen Test-Anfragen prüfen
 
@@ -17,7 +18,7 @@ oder Anpassungsentscheidung (siehe unten), nicht einfach weitermachen.
 
 - [ ] Demo-Video (Bildschirmaufnahme, Stimme oder Text, kein Gesicht) – 60–90 Sekunden
 - [ ] One-Pager-Website mit Angebot (`business/angebot.md`) und Kontaktformular – das Formular läuft selbst über den Lead-Responder
-- [ ] Profile auf 1–2 Marktplätzen (Fiverr/Upwork/Malt)
+- [ ] Profile auf 1–2 Marktplätzen (z. B. Malt, Upwork) + Mitgliedschaft im lokalen Gewerbeverband prüfen
 - [ ] 5 Kooperationspartner ansprechen (Webdesigner, IT-Dienstleister) – Empfehlungsprovision anbieten
 
 ## Woche 5–8: Erste Kunden

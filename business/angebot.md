@@ -17,19 +17,19 @@ Reklamation, Spam), nach **Dringlichkeit** sortiert und mit einem fertigen
 **Antwort-Entwurf** an Sie weitergeleitet. Sie lesen, passen an, senden.
 Nichts geht ohne Ihre Freigabe raus.
 
-- Läuft auf **Ihrem** Server oder einem deutschen Hoster
-- DSGVO: Einwilligung im Formular, AV-Vertrag, keine Speicherung der Anfragen
-- Keine Software-Abos nötig außer ein paar Euro KI-Kosten im Monat
+- Läuft auf **Ihrem** Server oder einem Schweizer Hoster
+- Datenschutz (DSG): Einwilligung im Formular, Auftragsbearbeitungsvertrag, keine Speicherung der Anfragen
+- Keine Software-Abos nötig ausser ein paar Franken KI-Kosten im Monat
 
 ## Pakete
 
 | Paket | Inhalt | Preis (Vorschlag) |
 |---|---|---|
-| **Start** | Lead-Responder eingerichtet, Formular angebunden, 1 Anpassungsrunde | [490–790 €] einmalig |
-| **Betrieb** | Hosting, Updates, Überwachung, monatliche Auswertung, kleine Änderungen | [79–149 €] / Monat |
-| **Erweiterung** | weiterer Workflow (z. B. Belege, Bewertungen, Terminbestätigung) | ab [390 €] |
+| **Start** | Lead-Responder eingerichtet, Formular angebunden, 1 Anpassungsrunde | [CHF 890] einmalig |
+| **Betrieb** | Hosting, Updates, Überwachung, monatliche Auswertung, kleine Änderungen | [CHF 119] / Monat |
+| **Erweiterung** | weiterer Workflow (z. B. Belege, Bewertungen, Terminbestätigung) | ab [CHF 490] |
 
-Preise sind Startwerte zum Testen. Unter 300 € einmalig lohnt es sich kaum
+Preise sind Startwerte zum Testen (Schweizer Preisniveau). Unter CHF 300 einmalig lohnt es sich kaum
 gegen fertige KI-Rezeptionisten (25–300 $/Monat); der Mehrwert ist die
 Anpassung an den Betrieb und der persönliche Betrieb ohne Abo-Lock-in.
 
@@ -42,15 +42,12 @@ Anpassung an den Betrieb und der persönliche Betrieb ohne Abo-Lock-in.
 
 ---
 
-## Vertrieb – rechtlicher Rahmen in Deutschland (vor Start prüfen lassen)
+## Vertrieb – rechtlicher Rahmen (Schweiz, vor Start prüfen lassen)
 
-- **Keine Kalt-E-Mails** an Firmen ohne Einwilligung: in Deutschland nach
-  § 7 UWG in aller Regel unzulässige Werbung, auch B2B. Abmahnrisiko.
-- **Kalt-Telefonate an Firmen** nur bei „mutmaßlicher Einwilligung“ – riskant,
-  Anwalt fragen.
-- **Sichere Kanäle**: eigene Website + Demo-Video, Marktplätze (Fiverr,
-  Upwork, Malt), Branchenportale, Kooperationen (Webdesigner, Steuerberater,
-  IT-Dienstleister empfehlen dich weiter), LinkedIn-Inhalte, Antworten auf
-  ausgeschriebene Projekte, Netzwerk/Empfehlungen.
-- Impressum: ladungsfähige Anschrift (kein Postfach); Impressum-/c/o-Service
-  möglich, Restrisiko siehe Bericht.
+Details und Quellen: `business/schweiz-checkliste.md`.
+
+- **Keine Massen-E-Mails** ohne Einwilligung (UWG Art. 3 Abs. 1 lit. o), auch B2B nicht. Einzelne, individuell geschriebene Mails sind eine Grauzone.
+- **Kaltanrufe** nur an Nummern im Telefonverzeichnis **ohne Sterneintrag**, mit angezeigter Nummer.
+- **Sichere Kanäle**: eigene Website + Demo-Video, Marktplätze, lokaler Gewerbeverband und Branchenanlässe, Kooperationen (Webdesigner, IT-Supporter, Treuhänder empfehlen weiter), LinkedIn-Inhalte, Netzwerk/Empfehlungen.
+- **Praxen** (Berufsgeheimnis) zum Start meiden.
+- Impressum: echte Postadresse nötig (Postfach genügt in der Regel nicht); ohne Privatadresse über Geschäfts-/Domiziladresse.
