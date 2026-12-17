@@ -1,0 +1,4 @@
+.env
+automation/n8n/.env
+node_modules/
+__pycache__/

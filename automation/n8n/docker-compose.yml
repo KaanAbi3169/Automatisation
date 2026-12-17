@@ -1,0 +1,26 @@
+# n8n self-hosted (Community Edition, kostenlos, unbegrenzte Ausfuehrungen)
+# Start:  cp .env.example .env  &&  docker compose up -d
+# Dann:   http://localhost:5678  (beim ersten Aufruf Owner-Konto anlegen)
+#
+# Sicherheit: n8n regelmaessig updaten (2026 wurde eine kritische RCE-Luecke
+# veroeffentlicht). Update:  docker compose pull && docker compose up -d
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5678:5678"   # nur lokal; oeffentlich nur hinter Reverse-Proxy mit HTTPS
+    env_file: .env
+    environment:
+      - GENERIC_TIMEZONE=Europe/Berlin
+      - TZ=Europe/Berlin
+      - N8N_DIAGNOSTICS_ENABLED=false
+      - N8N_PERSONALIZATION_ENABLED=false
+      - N8N_RUNNERS_ENABLED=true
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=true
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./workflows:/workflows:ro
+
+volumes:
+  n8n_data:
