@@ -1,51 +1,61 @@
-# 90-Tage-Plan (Checkliste)
+# 90-Tage-Plan
 
-Ziel nach 90 Tagen: **erster zahlender Kunde** für den Automatisierungsdienst
-und ein gestarteter Erklärkanal/Newsletter. Wenn nicht erreicht: Abbruch-
-oder Anpassungsentscheidung (siehe unten), nicht einfach weitermachen.
+Checkliste für den Start. Hintergrund, Zahlen und Prüfpunkte stehen in
+`business/strategie.md`.
+
+**Ziel nach 90 Tagen:** 3 Pilotkunden live und 12 Erstgespräche (Basis).
+**Mindestens:** 6 Erstgespräche und 1 unterschriebener Pilot (konservativ).
+Liegt das Ergebnis darunter, gilt der Prüfpunkt «Monat 3» im Businessplan.
 
 ## Woche 1–2: Fundament
 
-- [ ] Nische festlegen: **eine** Branche in der Schweiz (Vorschlag: Sanitär/Heizung, Elektro, Garagen, Hausverwaltungen – Praxen wegen Berufsgeheimnis zum Start meiden)
-- [ ] Arbeitsvertrag auf Nebenbeschäftigung prüfen, ggf. Arbeitgeber informieren (OR 321a)
-- [ ] 1–2 h Treuhand-Beratung: Status, AHV, Steuern (siehe `business/schweiz-checkliste.md`)
-- [ ] Geschäftskonto, QR-Rechnungsvorlage; AHV-Anmeldung bei der Ausgleichskasse, sobald erste Offerte/Rechnung vorliegt
-- [ ] Impressum-Adresse klären (Geschäfts-/Domiziladresse statt Privatadresse), Datenschutzerklärung, Markenname + .ch-Domain
-- [ ] Claude-API-Konto, Server (VPS) oder lokales Docker, n8n starten (`automation/README.md`)
-- [ ] Workflow 01 importieren und mit 10 echten/realistischen Test-Anfragen prüfen
+- [ ] Arbeitsvertrag auf Nebenbeschäftigung prüfen (Treuepflicht OR 321a), Arbeitgeber falls nötig informieren
+- [ ] Treuhandtermin: Selbständigkeit, AHV, Steuern, Rückstellungen, MWST-Schwelle (`business/schweiz-checkliste.md`)
+- [ ] Markenname und .ch-Domain festlegen; Impressum-Adresse klären (Geschäfts- oder Domiziladresse)
+- [ ] Geschäftskonto eröffnen, QR-Rechnung einrichten, Einnahmen und Ausgaben ab dem ersten Franken erfassen
+- [ ] Offerte für eine Berufshaftpflicht einholen
+- [ ] Domain, Postfächer, Claude-Konto und Server nach `deploy/ANLEITUNG.md` (Teil A und B)
+- [ ] Eigenen Posteingang `betreiber` ausrollen, Website online stellen, Testanfrage über das Formular schicken
+- [ ] Vorlagen in `business/vertraege/` von einer Fachperson prüfen lassen (Offerte, AGB, Vertrag zur Auftragsbearbeitung)
+- [ ] AHV-Anmeldung bei der Ausgleichskasse, sobald die erste Offerte verschickt ist
 
-## Woche 3–4: Demo & Präsenz
+## Woche 3–4: Verkaufsunterlagen
 
-- [ ] Demo-Video (Bildschirmaufnahme, Stimme oder Text, kein Gesicht) – 60–90 Sekunden
-- [ ] One-Pager-Website mit Angebot (`business/angebot.md`) und Kontaktformular – das Formular läuft selbst über den Lead-Responder
-- [ ] Profile auf 1–2 Marktplätzen (z. B. Malt, Upwork) + Mitgliedschaft im lokalen Gewerbeverband prüfen
-- [ ] 5 Kooperationspartner ansprechen (Webdesigner, IT-Dienstleister) – Empfehlungsprovision anbieten
+- [ ] Demo-Video in zwei Längen aufnehmen (90 und 30 Sekunden, `business/verkauf/demo-video.md`)
+- [ ] Nutzenrechner (Blatt Kundennutzen in `business/finanzmodell.xlsx`) mit drei erfundenen Beispielbetrieben durchspielen
+- [ ] 60 Zielbetriebe aus Gebäudetechnik und Elektro in ein bis zwei Regionen in `business/pipeline.csv` erfassen (Vorlage: `business/pipeline-vorlage.csv`), Sterneintrag im Telefonverzeichnis prüfen
+- [ ] 10 mögliche Partner auflisten (Treuhand, Webagenturen, IT-Supporter) und 5 davon anschreiben (`business/verkauf/partnerprogramm.md`)
+- [ ] Lokalen Gewerbeverein prüfen: Mitgliedschaft, Fachbeitrag oder Inserat in den Mitteilungen
+- [ ] Gesprächsleitfaden (`business/verkauf/erstgespraech.md`) zweimal laut durchspielen, Einwände auswendig kennen
 
-## Woche 5–8: Erste Kunden
+## Woche 5–8: Piloten
 
-- [ ] 1–2 Pilotkunden zum reduzierten Preis gegen Referenz/Fallstudie
-- [ ] Workflow 02 bauen (Belege oder Bewertungen), je nachdem was Piloten fragen
-- [ ] Erklärkanal/Newsletter starten: 1 Long-Form-Video oder Artikel pro Woche zum Thema „KI-Automatisierung im [Branche]-Betrieb“, mit menschlicher Recherche und Faktenprüfung
+- [ ] 15 bis 20 persönliche Briefe pro Woche (`business/verkauf/nachrichten.md`), Nachfassen nach 5 bis 7 Tagen
+- [ ] 8 Erstgespräche bis Ende Woche 8
+- [ ] Drei Pilotkunden zu CHF 490 Einrichtung gegen Referenz gewinnen
+- [ ] Pro Pilot: Fragebogen, Vertrag zur Auftragsbearbeitung, drei typische Anfragen als Testfälle, Qualitätstest, Live-Gang (Claude-Code-Skill `neuer-kunde`)
+- [ ] Jeder Pilot misst zwei Wochen lang die Minuten pro Anfrage mit und ohne Entwurf
 
-## Woche 9–12: Bezahlte Kunden & Auswertung
+## Woche 9–12: Auswertung
 
-- [ ] Fallstudie mit Zahlen (Antwortzeit vorher/nachher)
-- [ ] Regulärer Preis für neue Kunden
-- [ ] Vorlagen-Paket vorbereiten (Standbein 3, Verkauf über Merchant of Record)
+- [ ] Eine Fallstudie pro Pilot mit gemessenen Zahlen und freigegebenem Zitat
+- [ ] Standardpreis (CHF 890) für alle weiteren Kunden
+- [ ] Ersten Fachartikel veröffentlichen, Demo-Video auf die Website
+- [ ] Annahmen im Finanzmodell durch gemessene Werte ersetzen: Erstgespräche, Abschlussquote, Anfragen pro Kunde, Minuten pro Anfrage
+- [ ] Prüfpunkt «Monat 3» auswerten und den Entscheid schriftlich festhalten
 
-## KPIs (wöchentlich eintragen)
+## Jede Woche
 
-| KPI | Ziel Tag 90 |
-|---|---|
-| Gespräche mit Interessenten | ≥ 15 |
-| Pilot-/zahlende Kunden | ≥ 1 zahlend |
-| Monatlich wiederkehrender Umsatz | ≥ 1 Betriebspaket |
-| Veröffentlichte Inhalte | ≥ 8 |
-| Newsletter-Abonnenten | ≥ 50 |
-| Laufende Kosten | ≤ Budgetstufe |
+- [ ] Pipeline nachführen: jeder Kontakt mit Quelle, Datum und nächstem Schritt
+- [ ] Wochenauswertung mit dem Claude-Code-Skill `wochenreview`
+- [ ] Arbeitsstunden erfassen
 
-## Entscheidung an Tag 90
+## Kennzahlen an Tag 90
 
-- **0 Gespräche/kein Interesse** → Nische wechseln, Angebot schärfen.
-- **Gespräche, aber kein Abschluss** → Preis/Angebot/Demo ändern, Einwände sammeln.
-- **≥ 1 zahlender Kunde** → wiederholen, zweite Vorlage, Preise anheben.
+| Kennzahl | Mindestens (konservativ) | Ziel (Basis) |
+|---|---:|---:|
+| Erstgespräche seit Start | 6 | 12 |
+| Unterschriebene Pilotkunden | 1 | 3 |
+| Aktive Partner | 1 | 3 |
+| Fallstudien | 0 | 1 |
+| Laufende Kosten pro Monat ohne Startkosten | höchstens CHF 300 | rund CHF 290 |
