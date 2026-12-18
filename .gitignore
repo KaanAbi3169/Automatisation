@@ -15,3 +15,6 @@ automation/kunden/beispiel/qualitaet/
 
 # Echte Verkaufs-Pipeline (enthält Namen von Firmen und Ansprechpersonen)
 business/pipeline.csv
+
+# Ausgefüllte Offerten, unterschriebene Verträge, Fragebögen, Rechnungen
+business/privat/

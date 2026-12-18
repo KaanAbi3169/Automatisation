@@ -11,7 +11,9 @@ Liegt das Ergebnis darunter, gilt der Prüfpunkt «Monat 3» im Businessplan.
 
 - [ ] Arbeitsvertrag auf Nebenbeschäftigung prüfen (Treuepflicht OR 321a), Arbeitgeber falls nötig informieren
 - [ ] Treuhandtermin: Selbständigkeit, AHV, Steuern, Rückstellungen, MWST-Schwelle (`business/schweiz-checkliste.md`)
-- [ ] Markenname und .ch-Domain festlegen; Impressum-Adresse klären (Geschäfts- oder Domiziladresse)
+- [ ] Markenname prüfen: Markenregister (swissreg.ch, Klassen 35, 38 und 42), Firmennamen im Handelsregister
+      (zefix.ch) und Websuche nach Kollisionen; dann .ch-Domain sichern. Impressum-Adresse klären
+      (Geschäfts- oder Domiziladresse)
 - [ ] Geschäftskonto eröffnen, QR-Rechnung einrichten, Einnahmen und Ausgaben ab dem ersten Franken erfassen
 - [ ] Offerte für eine Berufshaftpflicht einholen
 - [ ] Domain, Postfächer, Claude-Konto und Server nach `deploy/ANLEITUNG.md` (Teil A und B)

@@ -215,9 +215,10 @@ Anfragen, erkennt Notfälle und bereitet Antworten vor, die der Betrieb selbst
 freigibt. Server in der Schweiz, CHF 119 im Monat.
 
 Für jeden Kunden, den Sie vermitteln, zahle ich CHF 150, sobald der Kunde die
-Einrichtung abgenommen hat. [Für Webagenturen: Das Formular Ihrer Kunden
-bleibt in Ihrer Hand; Anpassungen verrechnen Sie direkt.] Die Bedingungen
-stehen auf einer Seite in der Beilage.
+Einrichtung abgenommen hat. Die Provision legen Sie Ihrer Kundschaft offen;
+möchten Sie keine, erhält der Betrieb die CHF 150 als Rabatt. [Für
+Webagenturen: Das Formular Ihrer Kunden bleibt in Ihrer Hand; Anpassungen
+verrechnen Sie direkt.] Die Bedingungen liegen bei.
 
 Darf ich Ihnen den Dienst in 20 Minuten zeigen?
 
