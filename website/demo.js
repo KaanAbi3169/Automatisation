@@ -1,128 +1,146 @@
-// Demo (vorbereitete Beispiele im echten Ausgabeformat des Workflows) + Kontaktformular.
+// Demo (vorbereitete Beispiele im echten Format der Freigabe-Mail) und Kontaktformular.
+// Kategorien, Betreff und Etikett wie in automation/n8n/src/gemeinsam.js und antwort_auswerten.js.
+// Die Entwürfe folgen den Regeln des Prompts und den Fakten von automation/kunden/beispiel.
 (() => {
   "use strict";
+
+  const KATEGORIEN = {
+    angebotsanfrage: "Angebotsanfrage",
+    terminwunsch: "Terminwunsch",
+    notfall: "Notfall",
+    reklamation: "Reklamation",
+    frage: "Frage",
+    bewerbung: "Bewerbung",
+    werbung: "Werbung/Lieferant",
+    spam: "Spam",
+    sonstiges: "Sonstiges",
+  };
 
   const BEISPIELE = [
     {
       titel: "Heizung ausgefallen",
       von: "Erika Muster",
       zeit: "Mo, 06:42",
+      kanal: "Website-Formular",
       text: "Guten Morgen, unsere Heizung ist seit heute Nacht komplett aus und es wird kalt im Haus. Wir haben ein kleines Kind. Können Sie heute noch jemanden schicken? Wir wohnen in Zürich-Oerlikon.",
       analyse: {
         kategorie: "notfall",
         dringlichkeit: 5,
-        naechster_schritt: "Heute Vormittag zurückrufen und Notdienst einplanen.",
+        zusammenfassung: "Heizung seit der Nacht aus, kleines Kind im Haus",
+        naechster_schritt: "Heute Vormittag zurückrufen und Einsatz planen.",
         fehlende_infos: ["genaue Adresse", "Heizungsmodell"],
         antwort_entwurf:
-          "Guten Morgen Frau Muster,\n\ndanke für Ihre Nachricht – ein Heizungsausfall mit kleinem Kind hat bei uns Vorrang. Wir rufen Sie heute Vormittag an, um einen Termin abzustimmen.\n\nDamit unser Monteur passend vorbereitet ist: Senden Sie uns bitte Ihre genaue Adresse und, falls zur Hand, Hersteller und Modell der Heizung (steht meist auf dem Typenschild).\n\nMit freundlichen Grüssen\nMusterfirma GmbH",
+          "Guten Morgen Frau Muster\n\nDanke für Ihre Nachricht. Ein Heizungsausfall mit kleinem Kind hat bei uns Vorrang, wir melden uns heute so rasch wie möglich bei Ihnen.\n\nDamit unser Monteur passend vorbereitet ist, senden Sie uns bitte Ihre genaue Adresse und, falls zur Hand, Hersteller und Modell der Heizung (steht meist auf dem Typenschild).\n\nFreundliche Grüsse\nMusterfirma Haustechnik GmbH",
       },
     },
     {
-      titel: "Angebot Badsanierung",
-      von: "Thomas Becker",
+      titel: "Offerte Badsanierung",
+      von: "Thomas Brunner",
       zeit: "So, 21:15",
-      text: "Hallo, wir möchten unser Bad (ca. 8 m²) renovieren lassen: bodengleiche Dusche statt Wanne, neue Fliesen, neues WC. Was würde das ungefähr kosten und wann hätten Sie Zeit? Gerne im Frühjahr.",
+      kanal: "E-Mail",
+      text: "Grüezi, wir möchten unser Bad (ca. 8 m²) renovieren lassen: bodenebene Dusche statt Badewanne, neue Plättli, neues WC. Was würde das ungefähr kosten und wann hätten Sie Zeit? Gerne im Frühling.",
       analyse: {
         kategorie: "angebotsanfrage",
         dringlichkeit: 2,
-        naechster_schritt: "Vor-Ort-Termin für Aufmass vorschlagen, danach Angebot.",
-        fehlende_infos: ["Adresse", "Fotos vom Bad", "Etage / Zugang"],
+        zusammenfassung: "Offerte für Badsanierung, ca. 8 m², Umsetzung im Frühling",
+        naechster_schritt: "Besichtigung vorschlagen, danach Offerte erstellen.",
+        fehlende_infos: ["Adresse", "Fotos vom Bad", "Stockwerk und Zugang"],
         antwort_entwurf:
-          "Hallo Herr Becker,\n\nvielen Dank für Ihre Anfrage zur Badsanierung. Für ein verlässliches Angebot schauen wir uns das Bad gerne vor Ort an und nehmen Mass.\n\nSchicken Sie uns dafür bitte Ihre Adresse und ein paar Fotos vom jetzigen Bad. Dann melden wir uns mit Terminvorschlägen für die Besichtigung.\n\nMit freundlichen Grüssen\nMusterfirma GmbH",
+          "Guten Tag Herr Brunner\n\nVielen Dank für Ihre Anfrage zur Badsanierung. Für eine verlässliche Offerte schauen wir uns Ihr Bad gerne vor Ort an. Besichtigung und Offerte sind kostenlos.\n\nSenden Sie uns dafür bitte Ihre Adresse und ein paar Fotos vom jetzigen Bad. Dann melden wir uns mit Terminvorschlägen für die Besichtigung.\n\nFreundliche Grüsse\nMusterfirma Haustechnik GmbH",
       },
     },
     {
-      titel: "SEO-Angebot",
-      von: "Growth Agency",
+      titel: "Letzte Mahnung: Domain",
+      von: "Domain-Service",
       zeit: "Di, 03:10",
-      text: "Sehr geehrte Damen und Herren, wir bringen Ihre Website garantiert auf Platz 1 bei Google! Nur heute 70 % Rabatt auf unser Premium-Paket. Antworten Sie jetzt für ein kostenloses Audit.",
-      analyse: {
-        kategorie: "spam",
-        dringlichkeit: 1,
-        naechster_schritt: "Keine Antwort nötig – wird aussortiert.",
-        fehlende_infos: [],
-        antwort_entwurf: "(Kein Entwurf – Werbung wird nicht an Sie weitergeleitet.)",
-      },
+      kanal: "E-Mail",
+      text: "LETZTE MAHNUNG: Ihre Domain läuft heute ab. Zahlen Sie CHF 389.– innert 24 Stunden über den Link unten, sonst wird Ihre Website gelöscht.",
+      analyse: { kategorie: "spam", dringlichkeit: 1 },
     },
   ];
 
-  const KATEGORIE = {
-    notfall: "Notfall",
-    angebotsanfrage: "Angebot",
-    terminwunsch: "Termin",
-    reklamation: "Reklamation",
-    frage: "Frage",
-    spam: "Werbung",
-    sonstiges: "Sonstiges",
+  const $ = (id) => document.getElementById(id);
+  const eingang = $("eingang");
+  const knopf = $("einordnen");
+  const bewegung = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let aktiv = 0;
+  let zeitgeber = 0;
+
+  const abspielen = (el, klasse) => {
+    if (!bewegung) return;
+    el.classList.remove(klasse);
+    void el.offsetWidth; // Animation neu starten
+    el.classList.add(klasse);
   };
 
-  const $ = (id) => document.getElementById(id);
-  const stapel = document.querySelector(".stapel");
-  const knopf = $("einordnen");
-  let aktiv = 0;
-
   function zeige(index) {
+    clearTimeout(zeitgeber);
     aktiv = index;
     const b = BEISPIELE[index];
-    stapel.querySelectorAll(".stapel-eintrag").forEach((el, i) => {
+    eingang.querySelectorAll(".brief").forEach((el, i) => {
       el.setAttribute("aria-checked", String(i === index));
       el.tabIndex = i === index ? 0 : -1;
     });
     $("zettel-von").textContent = b.von;
     $("zettel-zeit").textContent = b.zeit;
+    $("zettel-kanal").textContent = b.kanal;
     $("zettel-text").textContent = b.text;
     $("stempel").hidden = true;
-    $("stempel").classList.remove("auf");
-    $("entwurf").hidden = true;
-    $("freigegeben").hidden = true;
-    $("freigeben").disabled = false;
+    $("leer").hidden = false;
+    $("mail").hidden = true;
+    $("spamnotiz").hidden = true;
+    $("oeffnen").disabled = false;
+    $("oeffnen-info").hidden = true;
     knopf.disabled = false;
     knopf.textContent = "Anfrage einordnen";
   }
 
   function einordnen() {
-    const a = BEISPIELE[aktiv].analyse;
+    clearTimeout(zeitgeber);
+    const b = BEISPIELE[aktiv];
+    const a = b.analyse;
+    const name = KATEGORIEN[a.kategorie] || a.kategorie;
+    const art = a.kategorie === "spam" ? "spam" : a.dringlichkeit >= 4 ? "dringend" : "normal";
+
     const stempel = $("stempel");
-    $("stempel-kat").textContent = KATEGORIE[a.kategorie] || a.kategorie;
-    $("stempel-dring").textContent = `Dringlichkeit ${a.dringlichkeit} von 5`;
-    stempel.dataset.dringend = String(a.dringlichkeit >= 4);
+    $("stempel-kat").textContent = name;
+    $("stempel-dring").textContent = art === "spam" ? "aussortiert" : `Dringlichkeit ${a.dringlichkeit} von 5`;
+    stempel.dataset.art = art;
+    stempel.classList.toggle("lang", name.length > 10);
     stempel.hidden = false;
-    void stempel.offsetWidth; // Animation neu starten
-    stempel.classList.add("auf");
+    abspielen(stempel, "auf");
     knopf.disabled = true;
     knopf.textContent = "Eingeordnet";
+    $("leer").hidden = true;
 
-    if (a.kategorie === "spam") {
-      $("entwurf").hidden = true;
+    if (art === "spam") {
+      $("spamnotiz").hidden = false;
+      abspielen($("spamnotiz"), "auf");
       return;
     }
-    const pegel = $("pegel");
-    pegel.innerHTML = "";
-    pegel.dataset.stufe = a.dringlichkeit;
-    pegel.setAttribute("aria-label", `${a.dringlichkeit} von 5`);
-    for (let i = 1; i <= 5; i++) {
-      const s = document.createElement("i");
-      if (i <= a.dringlichkeit) s.className = "an";
-      pegel.appendChild(s);
-    }
-    $("empfehlung").textContent = a.naechster_schritt;
-    $("fehlt").textContent = a.fehlende_infos.length ? a.fehlende_infos.join(", ") : "nichts";
+    // Betreff und Etikett genau wie in antwort_auswerten.js
+    $("mail-betreff").textContent = `${art === "dringend" ? "[DRINGEND] " : ""}${name}: ${b.von} – ${a.zusammenfassung}`;
+    const etikett = $("mail-etikett");
+    etikett.textContent = `${name} · Dringlichkeit ${a.dringlichkeit}/5`;
+    etikett.dataset.art = art;
+    $("mail-zusammenfassung").textContent = a.zusammenfassung;
     $("entwurf-text").textContent = a.antwort_entwurf;
-    const entwurf = $("entwurf");
-    entwurf.hidden = false;
-    entwurf.classList.remove("auf");
-    void entwurf.offsetWidth;
-    entwurf.classList.add("auf");
+    $("mail-schritt").textContent = a.naechster_schritt;
+    $("mail-fehlt").textContent = a.fehlende_infos.length ? a.fehlende_infos.join("; ") : "keine";
+    $("mail").hidden = false;
+    abspielen($("mail"), "auf");
   }
 
   BEISPIELE.forEach((b, i) => {
     const el = document.createElement("button");
     el.type = "button";
-    el.className = "stapel-eintrag";
+    el.className = "brief";
     el.setAttribute("role", "radio");
-    el.innerHTML = "<strong></strong><span></span>";
-    el.querySelector("strong").textContent = b.titel;
-    el.querySelector("span").textContent = `${b.von}, ${b.zeit}`;
+    el.innerHTML = '<span class="brief-zeile"><b></b><span class="zeit"></span></span><span class="brief-titel"></span><span class="kanal"></span>';
+    el.querySelector("b").textContent = b.von;
+    el.querySelector(".zeit").textContent = b.zeit;
+    el.querySelector(".brief-titel").textContent = b.titel;
+    el.querySelector(".kanal").textContent = b.kanal;
     el.addEventListener("click", () => zeige(i));
     el.addEventListener("keydown", (e) => {
       const weiter = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
@@ -130,17 +148,21 @@
       e.preventDefault();
       const n = (aktiv + weiter + BEISPIELE.length) % BEISPIELE.length;
       zeige(n);
-      stapel.children[n].focus();
+      eingang.children[n].focus();
     });
-    stapel.appendChild(el);
+    eingang.appendChild(el);
   });
 
   knopf.addEventListener("click", einordnen);
-  $("freigeben").addEventListener("click", () => {
-    $("freigeben").disabled = true;
-    $("freigegeben").hidden = false;
+  $("oeffnen").addEventListener("click", () => {
+    $("oeffnen").disabled = true;
+    $("oeffnen-info").hidden = false;
   });
+
+  // Beim Laden einmal vorführen: Die erste Anfrage wird gestempelt.
   zeige(0);
+  if (bewegung) zeitgeber = setTimeout(einordnen, 700);
+  else einordnen();
 
   // ---- Kontaktformular -> n8n-Webhook ------------------------------------
   const form = $("formular");

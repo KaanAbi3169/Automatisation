@@ -10,12 +10,34 @@ kein Cookie-Banner).
 
 | Datei | Zweck |
 |---|---|
-| `index.html` | Seite: Einstieg, Demo, Ablauf, Kontrolle, Preise, Fragen, Formular |
-| `demo.js` | Demo mit 3 vorbereiteten Beispielen und Formular-Versand |
+| `index.html` | Seite: Einstieg mit Demo in drei Schritten, Kontrolle mit Beispiel-Monatsbericht, Preise, Fragen, Formular |
+| `demo.js` | Demo mit 3 vorbereiteten Beispielen (Notfall, Angebotsanfrage, Spam) im echten Format der Freigabe-Mail, dazu der Formular-Versand |
 | `config.js` | Platzhalter für lokal. Auf dem Server erzeugt `setup.sh` die echte Datei `deploy/config.js` |
-| `styles.css` | Gestaltung (Durchschlagzettel und Freigabe-Stempel) |
+| `styles.css` | Gestaltung, siehe unten |
 | `impressum.html`, `datenschutz.html` | **Vorlagen**: gelb markierte Platzhalter ersetzen und prüfen lassen |
 | `fonts/` | Archivo (SIL Open Font License, Lizenz liegt bei) |
+
+## Gestaltung
+
+Die Seite sieht aus wie ein Durchschreibeblock auf dem Werkstatttisch:
+
+- **Farben:** Gelb `#f5e07a` als Fläche, Tintenblau `#1d2650` für Text,
+  Kugelschreiberblau `#2b4fb0` für Aktionen, Stempelrot `#c8102e` nur für
+  Dringendes. Alle Werte stehen oben in `styles.css` unter `:root`.
+- **Schrift:** nur Archivo. Überschriften und Preise in breiter Laufweite
+  (`font-stretch`), Fliesstext normal.
+- **Bild der Seite:** Die Demo ist das Titelbild. Eine Anfrage liegt als
+  Zettel mit Lochrand auf dem Tisch, die KI drückt einen Stempel darauf
+  (Notfall rot, Spam grau, alles andere blau), rechts erscheint die
+  Freigabe-Mail.
+- **Formen:** flache, harte Schatten statt weicher Schatten; Wellenkante
+  zwischen gelben und weissen Bereichen.
+- **Bewegung:** nur der Stempel bewegt sich, und nur ohne die
+  Systemeinstellung «Bewegung reduzieren».
+
+Die Demo-Texte folgen den Regeln des echten Prompts (Schweizer Schreibweise,
+keine Preise oder Termine, die nicht im Wissen des Betriebs stehen). Wer sie
+ändert, prüft Betreff und Etikett gegen `automation/n8n/src/antwort_auswerten.js`.
 
 ## Vor dem Veröffentlichen
 
@@ -47,7 +69,10 @@ python3 -m http.server 8099 -d website
 
 ## Geprüft
 
-- Desktop (1400 px) und Handy (390 px) per Screenshot, keine Konsolenfehler.
+- Desktop (1400 px), Tablet (700 px) und Handy (390 und 360 px) per
+  Screenshot: kein seitliches Scrollen, keine Konsolenfehler.
+- Demo per Klicktest: Stempel, Betreff, Etikett, Wechsel per Pfeiltasten,
+  Spam ohne Mail.
 - Formular im Browser → n8n-Webhook → Claude-Aufruf → Freigabe-Mail (lokal mit
   Mail- und API-Attrappe). Pflichtfelder, Einwilligung und Spam-Falle (Honeypot)
   greifen.

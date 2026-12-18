@@ -4,8 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Anfrageklar – Kundenanfragen sortiert, Antwort vorbereitet</title>
-  <meta name="claude:search" content="Landingpage für einen Dienst, der Kundenanfragen von Handwerksbetrieben automatisch einordnet und Antwort-Entwürfe zur Freigabe vorbereitet. Besucher probieren eine Demo mit Beispiel-Anfragen aus, die gestempelt und mit Entwurf angezeigt werden, und können ein Erstgespräch anfragen. Gestaltung mit gelbem Durchschlagzettel und blauem Freigabe-Stempel auf kühlem Papierton.">
-  <meta name="description" content="Für Handwerksbetriebe: Jede Anfrage wird automatisch nach Dringlichkeit sortiert und mit einem Antwort-Entwurf an Sie weitergeleitet. Sie prüfen und senden.">
+  <meta name="claude:search" content="Landingpage für einen Dienst, der Kundenanfragen von Schweizer Handwerksbetrieben automatisch einordnet und Antwort-Entwürfe zur Freigabe vorbereitet. Gleich oben läuft eine Demo: Eine Beispiel-Anfrage wird gestempelt und als Freigabe-Mail mit Entwurf gezeigt; darunter folgen Monatsbericht, Preise, Fragen und ein Formular für ein Erstgespräch. Gestaltet wie ein Durchschreibeblock mit gelben Farbfeldern, weissen Zetteln, blauer Tinte und rotem Stempel für Dringendes.">
+  <meta name="description" content="Für Handwerksbetriebe in der Schweiz: Jede Anfrage wird automatisch nach Dringlichkeit sortiert und mit einem Antwort-Entwurf an Sie weitergeleitet. Sie prüfen und senden.">
+  <meta name="theme-color" content="#f5e07a">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg transform='rotate(-8 20 20)' fill='none' stroke='%232b4fb0'%3E%3Crect x='4' y='8' width='32' height='24' rx='3' stroke-width='3'/%3E%3Cpath d='M12.5 20.5l5 4.5 10-10' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/g%3E%3C/svg%3E">
   <link rel="preload" href="fonts/archivo-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script src="config.js" defer></script>
@@ -15,159 +17,224 @@
   <a class="skip" href="#inhalt">Zum Inhalt springen</a>
 
   <header class="kopf">
-    <a class="marke" href="./" aria-label="Anfrageklar, Startseite">Anfrageklar</a>
+    <a class="marke" href="./" aria-label="Anfrageklar, Startseite">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><g transform="rotate(-8 20 20)" fill="none" stroke="currentColor"><rect x="4" y="8" width="32" height="24" rx="3" stroke-width="2.5"/><rect x="7.5" y="11.5" width="25" height="17" rx="1.5" stroke-width="1"/><path d="M13 20.5l4.5 4 9-9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+      <span>Anfrageklar</span>
+    </a>
     <nav aria-label="Hauptnavigation">
       <a href="#demo">Demo</a>
-      <a href="#ablauf">Ablauf</a>
       <a href="#preise">Preise</a>
+      <a href="#fragen">Fragen</a>
       <a class="knopf knopf-klein" href="#anfrage">Gespräch anfragen</a>
     </nav>
   </header>
 
   <main id="inhalt">
     <section class="held" aria-labelledby="held-titel">
-      <div class="held-text">
-        <h1 id="held-titel">Ihre Anfragen sortieren sich selbst. Sie geben nur noch frei.</h1>
-        <p class="unterzeile">Für Handwerksbetriebe und lokale Dienstleister in der Schweiz: Jede Anfrage aus Ihrem Kontaktformular oder E-Mail-Postfach wird in Sekunden eingeordnet, nach Dringlichkeit markiert und mit einem fertigen Antwort-Entwurf an Ihr Postfach geschickt. Nichts geht ohne Ihre Freigabe raus.</p>
-        <p class="held-aktionen">
-          <a class="knopf" href="#demo">Demo ausprobieren</a>
-          <a class="textlink" href="#anfrage">Kostenloses Erstgespräch</a>
-        </p>
-      </div>
-    </section>
-
-    <section id="demo" class="demo" aria-labelledby="demo-titel">
-      <div class="demo-kopf">
-        <h2 id="demo-titel">So sieht das in Ihrem Postfach aus</h2>
-        <p>Wählen Sie eine Beispiel-Anfrage und lassen Sie sie einordnen. Die Ergebnisse sind vorbereitete Beispiele im echten Ausgabeformat.</p>
-      </div>
-
-      <div class="pult">
-        <div class="stapel" role="radiogroup" aria-label="Beispiel-Anfrage wählen">
-          <!-- per JS befüllt -->
-        </div>
-
-        <div class="arbeitsflaeche">
-          <article class="zettel" id="zettel" aria-live="polite">
-            <div class="zettel-kopf">
-              <span id="zettel-von"></span>
-              <span id="zettel-zeit"></span>
-            </div>
-            <p class="zettel-text" id="zettel-text"></p>
-            <div class="stempel" id="stempel" hidden>
-              <span class="stempel-kat" id="stempel-kat"></span>
-              <span class="stempel-dring" id="stempel-dring"></span>
-            </div>
-          </article>
-
-          <button class="knopf" id="einordnen" type="button">Anfrage einordnen</button>
-
-          <article class="entwurf" id="entwurf" hidden aria-live="polite">
-            <h3>Freigabe-Mail an Sie</h3>
-            <dl class="entwurf-daten">
-              <div><dt>Dringlichkeit</dt><dd><span class="pegel" id="pegel" role="img"></span></dd></div>
-              <div><dt>Empfehlung</dt><dd id="empfehlung"></dd></div>
-              <div><dt>Es fehlt noch</dt><dd id="fehlt"></dd></div>
-            </dl>
-            <p class="entwurf-label">Antwort-Entwurf (KI-gestützt, bitte prüfen)</p>
-            <pre class="entwurf-text" id="entwurf-text"></pre>
-            <div class="entwurf-aktionen">
-              <button class="knopf knopf-stempel" id="freigeben" type="button">Freigeben und senden</button>
-              <span class="freigegeben" id="freigegeben" hidden>Freigegeben – in der echten Version geht die Mail jetzt an den Kunden.</span>
-            </div>
-          </article>
+      <div class="held-kopf">
+        <h1 id="held-titel">Ihre Anfragen sortieren sich selbst. <span>Sie geben nur noch frei.</span></h1>
+        <div>
+          <p class="unterzeile">Für Handwerksbetriebe und lokale Dienstleister in der Schweiz: Jede Anfrage aus Ihrem Kontaktformular oder E-Mail-Postfach wird in Sekunden eingeordnet, nach Dringlichkeit markiert und mit einem fertigen Antwort-Entwurf an Ihr Postfach geschickt. Nichts geht ohne Ihre Freigabe raus.</p>
+          <p class="aktionen">
+            <a class="knopf" href="#anfrage">Kostenloses Erstgespräch</a>
+            <a class="textlink" href="#preise">Preise ansehen</a>
+          </p>
         </div>
       </div>
-    </section>
 
-    <section id="ablauf" class="ablauf" aria-labelledby="ablauf-titel">
-      <h2 id="ablauf-titel">Ablauf im Betrieb</h2>
-      <ol class="schritte">
-        <li>
-          <h3>Anfrage kommt rein</h3>
-          <p>Über Ihr Kontaktformular oder per Weiterleitung aus Ihrem E-Mail-Postfach, rund um die Uhr. An Ihrer Website muss dafür nichts geändert werden.</p>
-        </li>
-        <li>
-          <h3>Eingeordnet und vorbereitet</h3>
-          <p>Notfall, Angebot, Termin, Reklamation oder Werbung. Dazu Dringlichkeit, fehlende Angaben und ein Antwort-Entwurf in Ihrem Ton.</p>
-        </li>
-        <li>
-          <h3>Sie prüfen und senden</h3>
-          <p>Die Mail landet in Ihrem normalen Postfach. Anpassen, abschicken, fertig. Werbung wird aussortiert.</p>
-        </li>
-      </ol>
+      <div class="pult" id="demo" role="group" aria-labelledby="demo-titel">
+        <h2 class="sr" id="demo-titel">Demo: So sieht das in Ihrem Postfach aus</h2>
+
+        <div class="spalte">
+          <h3 class="schritt"><span>1</span>Anfrage kommt rein</h3>
+          <p class="schritt-text">Über Ihr Kontaktformular oder per Weiterleitung aus Ihrem E-Mail-Postfach, rund um die Uhr.</p>
+          <div>
+            <div class="eingang">
+              <p class="eingang-kopf"><span>Eingang</span><span>3 neu</span></p>
+              <div id="eingang" role="radiogroup" aria-label="Beispiel-Anfrage wählen"><!-- per JS befüllt --></div>
+            </div>
+            <p class="randnotiz">Alle drei kamen ausserhalb der Geschäftszeit an (Beispielbetrieb: Mo–Fr, 7–17 Uhr).</p>
+            <p class="randnotiz">Vorbereitete Beispiele im echten Format der Freigabe-Mail. Wählen Sie eine andere Anfrage und lassen Sie sie einordnen.</p>
+          </div>
+        </div>
+
+        <div class="spalte">
+          <h3 class="schritt"><span>2</span>Eingeordnet und vorbereitet</h3>
+          <p class="schritt-text">Notfall, Angebot, Termin, Reklamation oder Werbung, dazu Dringlichkeit, fehlende Angaben und ein Antwort-Entwurf in Ihrem Ton.</p>
+          <div>
+            <article class="zettel" aria-live="polite" aria-label="Anfrage">
+              <dl class="zettel-felder">
+                <dt>Von</dt><dd id="zettel-von"></dd>
+                <dt>Eingang</dt><dd id="zettel-zeit"></dd>
+                <dt>Kanal</dt><dd id="zettel-kanal"></dd>
+              </dl>
+              <p class="zettel-text" id="zettel-text"></p>
+              <p class="stempel" id="stempel" hidden>
+                <b id="stempel-kat"></b>
+                <small id="stempel-dring"></small>
+              </p>
+            </article>
+            <button class="knopf" id="einordnen" type="button">Anfrage einordnen</button>
+          </div>
+        </div>
+
+        <div class="spalte">
+          <h3 class="schritt"><span>3</span>Sie prüfen und senden</h3>
+          <p class="schritt-text">Die Mail landet in Ihrem normalen Postfach. Anpassen, abschicken, fertig. Spam wird aussortiert und nur gezählt.</p>
+          <div aria-live="polite">
+            <p class="leer" id="leer">Hier landet die Freigabe-Mail, sobald die Anfrage eingeordnet ist.</p>
+
+            <article class="mail" id="mail" hidden aria-label="Freigabe-Mail an Sie">
+              <div class="mail-kopf">
+                <small>Betreff</small>
+                <p class="mail-betreff" id="mail-betreff"></p>
+              </div>
+              <div class="mail-inhalt">
+                <p><span class="etikett" id="mail-etikett"></span></p>
+                <p class="mail-zusammenfassung" id="mail-zusammenfassung"></p>
+                <div class="entwurf">
+                  <p class="entwurf-titel">Antwort-Entwurf (KI-gestützt, bitte prüfen)</p>
+                  <p class="entwurf-text" id="entwurf-text"></p>
+                  <button class="knopf knopf-blau" id="oeffnen" type="button">Antwort im Mailprogramm öffnen</button>
+                  <p class="oeffnen-info" id="oeffnen-info" hidden>Im echten Postfach öffnet sich jetzt Ihr Mailprogramm mit diesem Entwurf und der Adresse der Anfrage. Sie passen an und senden selbst.</p>
+                </div>
+                <dl class="mail-daten">
+                  <div><dt>Nächster Schritt</dt><dd id="mail-schritt"></dd></div>
+                  <div><dt>Fehlende Angaben</dt><dd id="mail-fehlt"></dd></div>
+                </dl>
+                <p class="mail-rest">Darunter folgen Kontaktdaten und die Originalnachricht.</p>
+              </div>
+            </article>
+
+            <div class="spamnotiz" id="spamnotiz" hidden>
+              <p><strong>Nicht in Ihrem Postfach.</strong> Spam wird aussortiert und nur im Monatsbericht gezählt, unter «Spam automatisch aussortiert».</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
     </section>
 
     <section class="kontrolle" aria-labelledby="kontrolle-titel">
-      <h2 id="kontrolle-titel">Was in Ihrer Hand bleibt</h2>
-      <ul class="liste">
-        <li><strong>Jede Antwort.</strong> Die KI schreibt Entwürfe, sie sendet nichts selbst und sagt keine Preise oder Termine zu.</li>
-        <li><strong>Ihre Daten.</strong> Läuft auf einem Server in der Schweiz. Anfragen werden nach der Verarbeitung nicht gespeichert, die Statistik enthält nur Zahlen. Auftragsbearbeitungsvertrag inklusive.</li>
-        <li><strong>Ihre Kosten.</strong> Ein fester Monatspreis, KI-Nutzung inbegriffen. Keine Vertragsbindung, monatlich kündbar.</li>
-        <li><strong>Der Überblick.</strong> Am 1. jedes Monats kommt ein Bericht: wie viele Anfragen, wie viele dringend, wie viele ausserhalb der Bürozeiten.</li>
-      </ul>
+      <div>
+        <h2 id="kontrolle-titel">Was in Ihrer Hand bleibt</h2>
+        <ul class="punkte">
+          <li><h3>Jede Antwort</h3><p>Die KI schreibt Entwürfe, sie sendet nichts selbst und sagt keine Preise oder Termine zu.</p></li>
+          <li><h3>Ihre Daten</h3><p>Läuft auf einem Server in der Schweiz. Anfragen werden nach der Verarbeitung nicht gespeichert, die Statistik enthält nur Zahlen. Auftragsbearbeitungsvertrag inklusive.</p></li>
+          <li><h3>Ihre Kosten</h3><p>Ein fester Monatspreis, KI-Nutzung inbegriffen. Keine Vertragsbindung, monatlich kündbar.</p></li>
+          <li><h3>Der Überblick</h3><p>Am 1. jedes Monats kommt ein Bericht: wie viele Anfragen, wie viele dringend, wie viele ausserhalb der Geschäftszeit und die geschätzte Zeitersparnis.</p></li>
+        </ul>
+      </div>
+
+      <figure class="bericht" aria-labelledby="bericht-betreff">
+        <div class="bericht-mail">
+          <div class="mail-kopf">
+            <small>Betreff</small>
+            <p class="mail-betreff" id="bericht-betreff">Monatsbericht November 2026: 38 Anfragen, ca. 3.8 Stunden gespart</p>
+          </div>
+          <div class="bericht-zahlen">
+            <p><b>38</b>Anfragen erhalten</p>
+            <p><b><small>ca.</small> 3.8</b>Stunden gespart</p>
+          </div>
+          <table>
+            <caption class="sr">Übersicht November 2026</caption>
+            <tr><td>davon ausserhalb der Geschäftszeit</td><td>15 (39 %)</td></tr>
+            <tr><td>davon dringend (Stufe 4–5)</td><td>4</td></tr>
+            <tr><td>Spam automatisch aussortiert</td><td>11</td></tr>
+          </table>
+          <p class="arten-titel">Art der Anfragen</p>
+          <ul class="arten">
+            <li><span>Angebotsanfrage</span><i style="--w:100"></i><b>14</b></li>
+            <li><span>Terminwunsch</span><i style="--w:64"></i><b>9</b></li>
+            <li><span>Frage</span><i style="--w:43"></i><b>6</b></li>
+            <li class="rot"><span>Notfall</span><i style="--w:29"></i><b>4</b></li>
+            <li><span>Werbung/Lieferant</span><i style="--w:21"></i><b>3</b></li>
+            <li><span>Reklamation</span><i style="--w:14"></i><b>2</b></li>
+          </ul>
+        </div>
+        <figcaption>Beispiel mit erfundenen Zahlen. Die Zeitersparnis rechnet mit 6 Minuten pro Anfrage, pro Betrieb einstellbar.</figcaption>
+      </figure>
     </section>
 
     <section id="preise" class="preise" aria-labelledby="preise-titel">
       <h2 id="preise-titel">Preise</h2>
-      <table>
-        <caption class="sr">Pakete und Preise</caption>
-        <thead>
-          <tr><th scope="col">Paket</th><th scope="col">Enthalten</th><th scope="col">Preis</th></tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th scope="row">Einrichtung</th>
-            <td>Einrichtung auf Ihren Betrieb (Leistungen, Ton, Einsatzgebiet), Formular oder E-Mail-Postfach angebunden, Qualitätstest mit Ihren typischen Anfragen, eine Änderungsrunde, zwei Wochen Testbetrieb</td>
-            <td class="preis">CHF 890<span>einmalig</span></td>
-          </tr>
-          <tr>
-            <th scope="row">Betrieb</th>
-            <td>Betrieb auf Schweizer Server, Updates, Überwachung mit Fehleralarm, Monatsbericht, KI-Nutzung bis 300 Anfragen im Monat, kleine Anpassungen</td>
-            <td class="preis">CHF 119<span>pro Monat, monatlich kündbar</span></td>
-          </tr>
-          <tr>
-            <th scope="row">Erweiterung</th>
-            <td>Weiterer Ablauf, z. B. Belege erfassen, Bewertungen beantworten, Terminbestätigungen</td>
-            <td class="preis">ab CHF 490<span>einmalig</span></td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="preisliste">
+        <article class="paket" aria-labelledby="paket-einrichtung">
+          <h3 id="paket-einrichtung">Einrichtung</h3>
+          <p class="betrag"><small>CHF</small> 890</p>
+          <p class="einheit">einmalig</p>
+          <ul>
+            <li>Einrichtung auf Ihren Betrieb (Leistungen, Ton, Einsatzgebiet)</li>
+            <li>Formular oder E-Mail-Postfach angebunden</li>
+            <li>Qualitätstest mit Ihren typischen Anfragen</li>
+            <li>Eine Änderungsrunde</li>
+            <li>Zwei Wochen Testbetrieb</li>
+          </ul>
+        </article>
+        <article class="paket" aria-labelledby="paket-betrieb">
+          <h3 id="paket-betrieb">Betrieb</h3>
+          <p class="betrag"><small>CHF</small> 119</p>
+          <p class="einheit">pro Monat, <mark>monatlich kündbar</mark></p>
+          <ul>
+            <li>Betrieb auf Schweizer Server, Updates</li>
+            <li>Überwachung mit Fehleralarm</li>
+            <li>Monatsbericht</li>
+            <li>KI-Nutzung bis 300 Anfragen im Monat</li>
+            <li>Kleine Anpassungen</li>
+          </ul>
+        </article>
+        <article class="paket" aria-labelledby="paket-erweiterung">
+          <h3 id="paket-erweiterung">Erweiterung</h3>
+          <p class="betrag"><small>ab CHF</small> 490</p>
+          <p class="einheit">einmalig</p>
+          <p class="paket-text">Ein weiterer Ablauf, zum Beispiel:</p>
+          <ul>
+            <li>Belege erfassen</li>
+            <li>Bewertungen beantworten</li>
+            <li>Terminbestätigungen</li>
+          </ul>
+        </article>
+      </div>
       <p class="fussnote">Mehr als 300 Anfragen im Monat: CHF 0.10 pro weitere Anfrage. Spam und Werbung zählen nicht.</p>
     </section>
 
-    <section class="fragen" aria-labelledby="fragen-titel">
-      <h2 id="fragen-titel">Häufige Fragen</h2>
-      <details>
-        <summary>Brauche ich neue Software oder ein neues Postfach?</summary>
-        <p>Nein. Die Entwürfe kommen als normale E-Mail in Ihr bestehendes Postfach. Angebunden wird Ihr Kontaktformular, oder Sie leiten Anfragen-Mails als Kopie weiter. Das Original bleibt bei Ihnen.</p>
-      </details>
-      <details>
-        <summary>Was passiert, wenn die KI etwas falsch einordnet?</summary>
-        <p>Dann sehen Sie es beim Prüfen und antworten selbst. Klappt die Auswertung gar nicht, kommt die Anfrage mit dem Vermerk «manuell prüfen» zu Ihnen. Es geht keine Anfrage verloren. Fällt ein Teil aus, werde ich automatisch alarmiert.</p>
-      </details>
-      <details>
-        <summary>Ist das datenschutzkonform?</summary>
-        <p>Ja, nach dem Schweizer Datenschutzgesetz: Das Formular holt die Einwilligung ein, die Datenschutzerklärung nennt den KI-Dienst und die Übermittlung, und Sie erhalten einen Auftragsbearbeitungsvertrag. Anfragen werden nach der Verarbeitung nicht gespeichert.</p>
-      </details>
-      <details>
-        <summary>Funktioniert das auch für Garagen oder Hausverwaltungen?</summary>
-        <p>Ja. Kategorien, Ton und Leistungen werden bei der Einrichtung an Ihren Betrieb angepasst.</p>
-      </details>
-      <details>
-        <summary>Wie lange dauert die Einrichtung?</summary>
-        <p>Nach dem Einrichtungsgespräch in der Regel eine Woche. Vor dem Start prüfe ich die Antworten mit Ihren typischen Anfragen. Danach folgen zwei Wochen Testbetrieb, in denen Sie Änderungen wünschen können.</p>
-      </details>
-      <details>
-        <summary>Was passiert, wenn ich kündige?</summary>
-        <p>Der Betrieb endet auf Ende des Monats, Ihre Einstellungen und Zugangsdaten werden gelöscht. Sie entfernen das Formular-Snippet oder beenden die Weiterleitung, und alles ist wie vorher.</p>
-      </details>
+    <section id="fragen" class="fragen" aria-labelledby="fragen-titel">
+      <div class="seitenkopf">
+        <h2 id="fragen-titel">Häufige Fragen</h2>
+        <p>Ihre Frage ist nicht dabei? <a href="#anfrage">Stellen Sie sie im Erstgespräch.</a></p>
+      </div>
+      <div class="fragenliste">
+        <details>
+          <summary>Brauche ich neue Software oder ein neues Postfach?</summary>
+          <p>Nein. Die Entwürfe kommen als normale E-Mail in Ihr bestehendes Postfach. Angebunden wird Ihr Kontaktformular, oder Sie leiten Anfragen-Mails als Kopie weiter. Das Original bleibt bei Ihnen.</p>
+        </details>
+        <details>
+          <summary>Was passiert, wenn die KI etwas falsch einordnet?</summary>
+          <p>Dann sehen Sie es beim Prüfen und antworten selbst. Klappt die Auswertung gar nicht, kommt die Anfrage mit dem Vermerk «manuell prüfen» zu Ihnen. Es geht keine Anfrage verloren. Fällt ein Teil aus, werde ich automatisch alarmiert.</p>
+        </details>
+        <details>
+          <summary>Ist das datenschutzkonform?</summary>
+          <p>Ja, nach dem Schweizer Datenschutzgesetz: Das Formular holt die Einwilligung ein, die Datenschutzerklärung nennt den KI-Dienst und die Übermittlung, und Sie erhalten einen Auftragsbearbeitungsvertrag. Anfragen werden nach der Verarbeitung nicht gespeichert.</p>
+        </details>
+        <details>
+          <summary>Funktioniert das auch für Garagen oder Hausverwaltungen?</summary>
+          <p>Ja. Kategorien, Ton und Leistungen werden bei der Einrichtung an Ihren Betrieb angepasst.</p>
+        </details>
+        <details>
+          <summary>Wie lange dauert die Einrichtung?</summary>
+          <p>Nach dem Einrichtungsgespräch in der Regel eine Woche. Vor dem Start prüfe ich die Antworten mit Ihren typischen Anfragen. Danach folgen zwei Wochen Testbetrieb, in denen Sie Änderungen wünschen können.</p>
+        </details>
+        <details>
+          <summary>Was passiert, wenn ich kündige?</summary>
+          <p>Der Betrieb endet auf Ende des Monats, Ihre Einstellungen und Zugangsdaten werden gelöscht. Sie entfernen das Formular-Snippet oder beenden die Weiterleitung, und alles ist wie vorher.</p>
+        </details>
+      </div>
     </section>
 
     <section id="anfrage" class="anfrage" aria-labelledby="anfrage-titel">
-      <div class="anfrage-text">
+      <div class="seitenkopf">
         <h2 id="anfrage-titel">Erstgespräch anfragen</h2>
-        <p>20 Minuten am Telefon: Welche Anfragen bekommen Sie, und lohnt sich das für Ihren Betrieb? Kostenlos und unverbindlich.</p>
+        <p>20 Minuten am Telefon: Welche Anfragen bekommen Sie, und lohnt sich das für Ihren Betrieb? Kostenlos und unverbindlich. Sie hören innerhalb eines Werktags von mir.</p>
         <p class="hinweis">Dieses Formular läuft selbst über Anfrageklar.</p>
       </div>
       <form id="formular" class="formular" novalidate>

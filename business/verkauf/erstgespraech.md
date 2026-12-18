@@ -69,8 +69,9 @@ Zahlen klein, das offen sagen (siehe Kundenprofil unten).
 Bildschirm teilen. Zwei Varianten:
 
 - **Website-Demo (ohne Vorbereitung):** die drei vorbereiteten Beispiele
-  durchklicken: Heizungsausfall (Notfall), Badsanierung (Angebotsanfrage),
-  Werbung.
+  durchklicken: Heizungsausfall (Notfall, Dringlichkeit 5), Badsanierung
+  (Angebotsanfrage) und eine gefälschte Domain-Mahnung (Spam: wird
+  aussortiert, es kommt keine Mail).
 - **Live mit dem Demo-Kunden:** Auf dem eigenen Server läuft der fiktive
   Betrieb «Musterfirma Haustechnik» (Einrichtung in `demo-video.md`,
   Abschnitt Demo-Umgebung). Der Betrieb diktiert eine typische Anfrage, sie
