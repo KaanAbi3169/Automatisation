@@ -1,0 +1,52 @@
+# Produktion auf einem eigenen Server: Website + n8n mit automatischem HTTPS.
+#   https://DOMAIN          -> Website (Ordner ../website)
+#   https://n8n.DOMAIN      -> n8n: Formular-Webhooks öffentlich, Editor mit zusätzlichem Passwort
+# Ein n8n für alle Kunden; jeder Kunde hat eigene Workflows, Zugangsdaten und Webhook-Adresse.
+# Start/Update: siehe deploy/ANLEITUNG.md (setup.sh erledigt alles beim ersten Mal).
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    env_file: .env
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../website:/srv/website:ro
+      - ./config.js:/srv/config/config.js:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - n8n
+
+  n8n:
+    # Hauptversion 2 festgelegt: getestet mit 2.50. Updates innerhalb von 2.x kommen mit "docker compose pull".
+    # Wechsel auf 3.x erst nach Test (deploy/ANLEITUNG.md, Abschnitt Aktualisieren).
+    image: docker.n8n.io/n8nio/n8n:2
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      - N8N_HOST=n8n.${DOMAIN}
+      - N8N_PROTOCOL=https
+      - N8N_PORT=5678
+      - WEBHOOK_URL=https://n8n.${DOMAIN}/
+      - N8N_PROXY_HOPS=1
+      - GENERIC_TIMEZONE=Europe/Zurich
+      - TZ=Europe/Zurich
+      - N8N_DIAGNOSTICS_ENABLED=false
+      - N8N_PERSONALIZATION_ENABLED=false
+      - N8N_RUNNERS_ENABLED=true
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=true
+      - EXECUTIONS_DATA_PRUNE=true
+      - EXECUTIONS_DATA_MAX_AGE=336   # Fehler-Protokolle nach 14 Tagen loeschen (Datenschutz)
+      - N8N_PUSH_BACKEND=sse          # Editor-Liveansicht ueber normales HTTP: funktioniert hinter dem Editor-Passwort
+    volumes:
+      - n8n_data:/home/node/.n8n
+    # kein Port nach aussen: nur Caddy spricht mit n8n
+
+volumes:
+  caddy_data:
+  caddy_config:
+  n8n_data:

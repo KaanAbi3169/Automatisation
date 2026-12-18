@@ -1,0 +1,13 @@
+{
+  "name": "ki-posteingang-qualitaetstest",
+  "private": true,
+  "description": "Prüft die Antwort-Entwürfe eines Kunden mit echten Claude-Aufrufen, bevor er live geht.",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node qualitaetstest.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0"
+  }
+}

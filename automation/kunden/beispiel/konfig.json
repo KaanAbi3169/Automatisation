@@ -1,0 +1,61 @@
+{
+  "kunde": {
+    "slug": "beispiel",
+    "firmenname": "Musterfirma Haustechnik GmbH",
+    "branche": "Sanitär- und Heizungsbetrieb",
+    "leistungen": [
+      "Heizungswartung und -reparatur",
+      "Badsanierung",
+      "Wärmepumpen-Beratung",
+      "Notdienst bei Wasserschäden"
+    ],
+    "einsatzgebiet": "Stadt Zürich und Agglomeration",
+    "ton": "freundlich, klar, per Sie",
+    "unterschrift": "Freundliche Grüsse\nMusterfirma Haustechnik GmbH",
+    "inhaber_email": "inhaber@example.com",
+    "websites": [
+      "https://www.musterfirma.example"
+    ],
+    "wissen": [
+      "Besichtigungen und Offerten sind kostenlos.",
+      "Bürozeiten: Montag bis Freitag, 07:00–12:00 und 13:00–17:00 Uhr."
+    ],
+    "notfall_hinweis": "Bei Wasserschäden ausserhalb der Bürozeiten erreichen Sie unseren Pikettdienst unter 044 000 00 00."
+  },
+  "kanaele": {
+    "formular": true,
+    "formular_pfad": "anfrage",
+    "email": true,
+    "email_postfach": "INBOX"
+  },
+  "geschaeftszeiten": {
+    "tage": [1, 2, 3, 4, 5],
+    "von": "07:00",
+    "bis": "17:00"
+  },
+  "ki": {
+    "modell": "claude-opus-5-5",
+    "aufwand": "low",
+    "preis_usd_pro_mio_tokens": { "eingabe": 4.0, "ausgabe": 20.0 }
+  },
+  "bericht": {
+    "monatsbericht": true,
+    "minuten_pro_anfrage": 6,
+    "kosten_anzeigen": false,
+    "usd_chf": 0.8,
+    "stille_alarm_tage": 14
+  },
+  "abrechnung": {
+    "an_betreiber": true,
+    "inklusive_anfragen": 300,
+    "preis_mehranfrage_chf": 0.10
+  },
+  "betreiber": {
+    "name": "AnfrageKlar",
+    "absender": "KI-Posteingang <assistent@example.ch>",
+    "alarm_email": "betrieb@example.ch"
+  },
+  "server": {
+    "domain": "example.ch"
+  }
+}

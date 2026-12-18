@@ -1,0 +1,62 @@
+# Caddy holt und erneuert die HTTPS-Zertifikate automatisch (Let's Encrypt).
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN}, www.{$DOMAIN} {
+	@www host www.{$DOMAIN}
+	redir @www https://{$DOMAIN}{uri} permanent
+
+	encode zstd gzip
+
+	# Interne Dateien der Website nicht ausliefern
+	@intern path /README.md /werkzeug/*
+	handle @intern {
+		respond 404
+	}
+	# config.js kommt aus deploy/ (von setup.sh erzeugt), der Rest aus website/
+	handle /config.js {
+		root * /srv/config
+		file_server
+	}
+	handle {
+		root * /srv/website
+		# Startseite als Vorlage ausliefern: Caddy setzt die Domain in die
+		# Vorschau-Tags (og:image, og:url) ein. Andere Dateien bleiben unverändert.
+		@start path / /index.html
+		templates @start
+		file_server
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Content-Security-Policy "default-src 'self'; connect-src 'self' https://n8n.{$DOMAIN}; img-src 'self' data:; frame-ancestors 'none'"
+		-Server
+	}
+	log {
+		output discard
+	}
+}
+
+n8n.{$DOMAIN} {
+	# Öffentlich: nur die Formular-Webhooks der Kunden und der Gesundheitscheck
+	@oeffentlich path /webhook/* /healthz /healthz/readiness
+	handle @oeffentlich {
+		reverse_proxy n8n:5678
+	}
+	# Editor und API: zusätzliches Passwort vor dem n8n-Login (setup.sh erzeugt es)
+	handle {
+		basic_auth {
+			{$EDITOR_BENUTZER} {$EDITOR_PASSWORT_HASH}
+		}
+		reverse_proxy n8n:5678
+	}
+	encode zstd gzip
+	header -Server
+	log {
+		output discard
+	}
+}
