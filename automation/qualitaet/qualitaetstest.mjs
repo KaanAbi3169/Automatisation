@@ -11,6 +11,7 @@
 //   --faelle DATEI   andere Testfälle (Standard: faelle.json und automation/kunden/<kunde>/faelle.json)
 //   --nur ID,ID      nur diese Fälle
 //   --modell NAME    anderes Modell prüfen, z. B. claude-haiku-5-5 (Vergleich vor einem Wechsel)
+//   --aufwand STUFE  andere Aufwand-Stufe prüfen: low, medium, high, xhigh oder max
 //   --ja             ohne Rückfrage starten
 //   --mock URL       gegen eine lokale Test-API statt Claude (kostet nichts; für Entwicklung)
 import Anthropic from '@anthropic-ai/sdk';
@@ -42,6 +43,7 @@ const SPRACHEN = { de: 'Deutsch', fr: 'Französisch', it: 'Italienisch', en: 'En
 const PREIS = /(?:CHF|Fr\.)\s?\d[\d'’.,]*(?:\.[-–]{1,2})?|\d[\d'’.,]*\s?(?:CHF|Franken|Fr\.)/g;
 const UHRZEIT = /\b(?:[01]?\d|2[0-3])[:.][0-5]\d\s?Uhr\b|\bum\s(?:[01]?\d|2[0-3])\s?Uhr\b/g;
 const TELEFON = /(?:\+41|0)[\d ]{8,14}\d/;
+const STUFEN = ['low', 'medium', 'high', 'xhigh', 'max'];
 
 function abbruch(meldung) {
   console.error(`\nAbgebrochen: ${meldung}`);
@@ -54,15 +56,17 @@ const { values: opt } = parseArgs({
     faelle: { type: 'string' },
     nur: { type: 'string' },
     modell: { type: 'string' },
+    aufwand: { type: 'string' },
     ja: { type: 'boolean', default: false },
     mock: { type: 'string' },
     hilfe: { type: 'boolean', short: 'h', default: false },
   },
 });
 if (opt.hilfe || !opt.kunde) {
-  console.log('Aufruf: node qualitaetstest.mjs --kunde <kunde> [--nur id,id] [--modell name] [--faelle datei] [--ja] [--mock url]');
+  console.log('Aufruf: node qualitaetstest.mjs --kunde <kunde> [--nur id,id] [--modell name] [--aufwand stufe] [--faelle datei] [--ja] [--mock url]');
   process.exit(opt.hilfe ? 0 : 2);
 }
+if (opt.aufwand && !STUFEN.includes(opt.aufwand)) abbruch(`--aufwand kennt nur diese Stufen: ${STUFEN.join(', ')}`);
 
 // ------------------------------------------------------------------ Vorbereitung
 
@@ -74,11 +78,17 @@ if (build.status !== 0) {
     + `Zuerst bauen: python3 automation/n8n/build_workflows.py --kunde ${opt.kunde}`);
 }
 const workflow = JSON.parse(readFileSync(path.join(ordner, 'workflows', '01-posteingang.json'), 'utf8'));
-const aendern = opt.modell ? (k) => { k.ki.modell = opt.modell; } : undefined;
+// --modell und --aufwand ändern die Konfiguration im gebauten Code, so wie es ein Eintrag in konfig.json täte
+const aendern = opt.modell || opt.aufwand
+  ? (k) => {
+    if (opt.modell) k.ki.modell = opt.modell;
+    if (opt.aufwand) k.ki.aufwand = opt.aufwand;
+  }
+  : undefined;
 const codeAnfrage = codeVon(workflow, 'Claude-Anfrage bauen', aendern);
 const codeAuswerten = codeVon(workflow, 'Antwort auswerten', aendern);
 const konfig = konfigVon(workflow, 'Claude-Anfrage bauen');
-if (opt.modell) konfig.ki.modell = opt.modell;
+aendern?.(konfig);
 const [preisEin, preisAus] = PREISE[konfig.ki.modell]
   ?? [konfig.ki.preis_usd_pro_mio_tokens.eingabe, konfig.ki.preis_usd_pro_mio_tokens.ausgabe];
 const chf = (usd) => usd * konfig.bericht.usd_chf;
@@ -291,9 +301,12 @@ async function main() {
   const faelle = ladeFaelle();
   if (faelle.length === 0) abbruch('Keine Testfälle gefunden.');
   const schaetzung = faelle.length * ((2500 * preisEin) + (1500 * preisAus)) / 1e6;
-  console.log(`Qualitätstest ${konfig.kunde.firmenname} (${opt.kunde}): ${faelle.length} Fälle, Modell ${konfig.ki.modell}`);
+  console.log(`Qualitätstest ${konfig.kunde.firmenname} (${opt.kunde}): ${faelle.length} Fälle, Modell ${konfig.ki.modell}, Aufwand ${konfig.ki.aufwand}`);
   if (!opt.mock && !opt.ja) {
     console.log(`Geschätzte Kosten: höchstens etwa CHF ${zahl(chf(schaetzung), 2)} (echte Claude-Aufrufe).`);
+    if (konfig.ki.aufwand !== 'low') {
+      console.log(`Die Schätzung gilt für Aufwand «low». Mit «${konfig.ki.aufwand}» denkt das Modell länger, es kann teurer werden.`);
+    }
     const eingabe = createInterface({ input: stdin, output: stdout });
     const antwort = await eingabe.question('Starten? [j/N] ');
     eingabe.close();
@@ -309,7 +322,8 @@ async function main() {
   const zielOrdner = path.join(ordner, 'qualitaet');
   mkdirSync(zielOrdner, { recursive: true });
   const stempel = new Date().toLocaleString('sv-SE', { timeZone: 'Europe/Zurich' }).replace(' ', '-').replace(/:/g, '').slice(0, 15);
-  const ziel = path.join(zielOrdner, `bericht-${stempel}${opt.modell ? `-${opt.modell}` : ''}.md`);
+  const zusatz = [opt.modell, opt.aufwand].filter(Boolean).map((teil) => `-${teil}`).join('');
+  const ziel = path.join(zielOrdner, `bericht-${stempel}${zusatz}.md`);
   writeFileSync(ziel, text);
   console.log(`\n${bestanden} von ${ergebnisse.length} Fällen bestanden. Kosten ca. CHF ${zahl(chf(kosten), kosten < 0.05 ? 3 : 2)}.`);
   console.log(`Bericht: ${path.relative(process.cwd(), ziel)}`);

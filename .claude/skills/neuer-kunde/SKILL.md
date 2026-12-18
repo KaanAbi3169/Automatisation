@@ -104,7 +104,7 @@ füllen. Die folgenden Regeln erklären, worauf es ankommt:
     gelesen markiert. `email_postfach: "INBOX"`.
 - **`ki`.** `claude-opus-5-5`, `aufwand: "low"`, Preise 4 und 20 USD pro
   Million Tokens. Ein anderes Modell nur nach einem Vergleich mit
-  `qualitaetstest.mjs --modell`.
+  `qualitaetstest.mjs --modell` (bei Haiku auch `--aufwand medium`).
 - **`bericht`.**
   - `minuten_pro_anfrage` zählt die gesparten Minuten: heute minus mit
     Entwurf. Frage 2.2 liefert nur den heutigen Wert. Bis zur Messung im

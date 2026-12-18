@@ -80,11 +80,30 @@ den Inhaber) oder `spam` (keine Mail).
 |---|---|
 | `--nur offerte,notfall` | nur einzelne Fälle |
 | `--modell claude-haiku-5-5` | ein anderes Modell prüfen, bevor du es in `konfig.json` einträgst |
+| `--aufwand medium` | eine andere Aufwand-Stufe prüfen (`low`, `medium`, `high`, `xhigh`, `max`), wie `ki.aufwand` in `konfig.json` |
 | `--faelle datei.json` | eigene Falldatei statt der Standardfälle |
 | `--ja` | ohne Rückfrage starten |
 | `--mock http://127.0.0.1:PORT` | gegen die Test-Attrappe statt Claude, kostet nichts |
 
 Exit-Code 0: alle bestanden. 1: mindestens ein Fall nicht bestanden. 2: Abbruch.
+
+## Modell oder Aufwand vergleichen
+
+Vor einem Wechsel in `konfig.json` dieselben Fälle mit beiden Einstellungen
+laufen lassen. Der Dateiname jedes Berichts nennt Modell und Stufe:
+
+```bash
+node qualitaetstest.mjs --kunde beispiel                                  # heutige Einstellung
+node qualitaetstest.mjs --kunde beispiel --modell claude-haiku-5-5        # Haiku, Aufwand wie konfiguriert
+node qualitaetstest.mjs --kunde beispiel --modell claude-haiku-5-5 --aufwand medium
+```
+
+Haiku 5.5 arbeitet ohne Angabe mit Aufwand `medium`, die Konfiguration setzt
+`low`; deshalb beide Stufen prüfen. Umstellen nur, wenn das günstigere Modell
+alle Fälle besteht und die Entwürfe beim Lesen gleich gut sind, besonders bei
+Notfall, Reklamation und Prompt-Injection. Lehnt Haiku eine Anfrage ab
+(`refusal`), gibt es keine serverseitige Ausweichlösung wie bei Opus: Die
+Anfrage geht dann ohne Entwurf an den Inhaber (Status `manuell`).
 
 ## Selbsttest (ohne Kosten)
 
@@ -93,4 +112,6 @@ node --test automation/qualitaet/test/qualitaetstest.test.mjs
 ```
 
 Startet `test/attrappe.mjs` (antwortet wie die Claude API, mit vier absichtlich
-fehlerhaften Entwürfen) und prüft, dass genau diese vier auffallen.
+fehlerhaften Entwürfen) und prüft, dass genau diese vier auffallen. Ausserdem:
+`--modell` und `--aufwand` kommen in der Anfrage an (ohne `fallbacks` bei
+Haiku), und eine unbekannte Stufe bricht ab, bevor etwas gesendet wird.

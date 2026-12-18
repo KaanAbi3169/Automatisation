@@ -106,7 +106,7 @@ stärkste Argument im Verlängerungsgespräch («23 % kamen abends und am Wochen
 | Feld | Bedeutung |
 |---|---|
 | `modell` | `claude-opus-5-5` (Standard). Günstiger: `claude-haiku-5-5`, vorher mit dem Qualitätstest vergleichen |
-| `aufwand` | `low` reicht für Einordnung und kurze Entwürfe. `medium` bei komplexen Anfragen |
+| `aufwand` | `low` reicht für Einordnung und kurze Entwürfe. `medium` bei komplexen Anfragen. Vor einem Wechsel mit `qualitaetstest.mjs --aufwand` vergleichen |
 | `preis_usd_pro_mio_tokens` | Für die Kostenschätzung im Monatsbericht (Opus 5.5: 4 / 20) |
 
 ### `bericht`
