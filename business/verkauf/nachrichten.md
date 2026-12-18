@@ -212,7 +212,8 @@ und E-Mail abends nebenbei.
 
 Für solche Betriebe richte ich einen KI-Posteingang ein. Er sortiert
 Anfragen, erkennt Notfälle und bereitet Antworten vor, die der Betrieb selbst
-freigibt. Server in der Schweiz, CHF 119 im Monat.
+freigibt. Er läuft auf einem Server in der Schweiz. Die Einrichtung kostet
+CHF 890, der Betrieb CHF 119 im Monat.
 
 Für jeden Kunden, den Sie vermitteln, zahle ich CHF 150, sobald der Kunde die
 Einrichtung abgenommen hat. Die Provision legen Sie Ihrer Kundschaft offen;

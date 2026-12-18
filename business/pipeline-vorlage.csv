@@ -1,2 +1,2 @@
-﻿firma;ort;branche;kontaktperson;telefon_email;quelle;kanal;sterneintrag;erstkontakt;status;letzter_kontakt;naechster_schritt;faellig;partner;anfragen_pro_monat;notizen
-Muster Sanitär AG;Winterthur;Sanitär/Heizung;Frau M. Beispiel;052 000 00 00;Telefonverzeichnis;brief;nein;2027-01-11;kontaktiert;2027-01-11;Nachfassen per Telefon;2027-01-18;;;BEISPIELZEILE, vor Gebrauch löschen
+﻿firma;ort;branche;kontaktperson;telefon_email;quelle;kanal;sterneintrag;erstkontakt;erstgespraech;abschluss;status;letzter_kontakt;naechster_schritt;faellig;partner;anfragen_pro_monat;notizen
+Muster Sanitär AG;Winterthur;Sanitär/Heizung;Frau M. Beispiel;052 000 00 00;Telefonverzeichnis;brief;nein;2027-01-11;;;kontaktiert;2027-01-11;Nachfassen per Telefon;2027-01-18;;;BEISPIELZEILE, vor Gebrauch löschen

@@ -49,6 +49,10 @@ Lies ihn und frage dich bei jedem: Würde der Inhaber das so absenden?
 - `automation/kunden/<kunde>/faelle.json`: typische Anfragen dieses Kunden aus
   dem Onboarding (gleiches Format, ohne echte Namen). Mindestens drei.
 
+Jede `id` darf über beide Dateien nur einmal vorkommen, sonst bricht der Test
+ab («Testfall-ID doppelt»). Kundenfälle deshalb am besten mit Präfix benennen,
+z. B. `k-englisch`.
+
 ```json
 {
   "id": "wasserschaden",

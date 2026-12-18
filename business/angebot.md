@@ -63,11 +63,14 @@ gelten die Preise zuzüglich MWST (AGB Ziffer 6.1).
 ## Kurzprofil für Verzeichnisse und Verbandsmitteilungen
 
 > **Anfrageklar: Kundenanfragen sortiert, Antwort vorbereitet.** Für
-> Handwerksbetriebe und lokale Dienstleister in der Schweiz. Jede Anfrage aus
-> Kontaktformular oder E-Mail wird eingeordnet, Notfälle werden markiert, und
-> ein Antwortentwurf in Ihrem Ton liegt in Ihrem Postfach. Sie prüfen und
-> senden selbst. Server in der Schweiz, CHF 119 im Monat, monatlich kündbar.
-> Demo ohne Anmeldung: [domain]
+> Handwerksbetriebe in der Schweiz. Jede Anfrage aus Formular oder E-Mail wird
+> eingeordnet, Notfälle werden markiert, ein Antwortentwurf in Ihrem Ton liegt
+> bereit. Sie prüfen und senden selbst. Server in der Schweiz. Einrichtung
+> CHF 890, Betrieb CHF 119 pro Monat inklusive 300 Anfragen, monatlich
+> kündbar. Demo: [domain]
+
+Rund 380 Zeichen, passt in Verzeichnisse (höchstens 400). Preise nur
+zusammen nennen: Einrichtung, Monatspreis und Inklusivmenge.
 
 ## Vertrieb: rechtlicher Rahmen (Schweiz, vor dem Start prüfen lassen)
 
