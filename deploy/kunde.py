@@ -382,7 +382,8 @@ def imap_uids(verbindung, *kriterien):
 
 def postfach_aufraeumen(verbindung, postfach, stichtag, trocken):
     """Löscht alle Mails, die vor dem Stichtag eingegangen sind, gelesen oder nicht. Es sind Kopien:
-    das Original liegt beim Kunden. Gibt (gelöscht bzw. zu löschen, davon nie abgerufen, verbleibend) zurück."""
+    das Original liegt beim Kunden. Gibt (gelöscht bzw. zu löschen, davon nie abgerufen, danach verbleibend)
+    zurück; der Probelauf meldet dieselben Zahlen wie ein echter Lauf, ohne etwas zu ändern."""
     status, daten = verbindung.select(imap_ordner(postfach), readonly=trocken)
     if status != "OK":
         raise imaplib.IMAP4.error(f"Ordner {postfach!r} nicht gefunden")
@@ -399,7 +400,7 @@ def postfach_aufraeumen(verbindung, postfach, stichtag, trocken):
         status, daten = verbindung.expunge()
         if status != "OK":
             raise imaplib.IMAP4.error(f"Löschen fehlgeschlagen: {daten!r}")
-    return len(alt), len(ungelesen), gesamt - (0 if trocken else len(alt))
+    return len(alt), len(ungelesen), gesamt - len(alt)
 
 
 # ---------------------------------------------------------------- Befehle
@@ -541,7 +542,8 @@ def aufraeumen(n8n, args):
             probleme += 1
             continue
         nie = f", davon {ungelesen} nie abgerufen (pausiert oder Abruf gestört?)" if ungelesen else ""
-        print(f"  {slug}: {alt} {'zu löschen' if args.trocken else 'gelöscht'}{nie}, {rest} bleiben")
+        print(f"  {slug}: {alt} {'zu löschen' if args.trocken else 'gelöscht'}{nie}, "
+              f"{rest} {'bleibt' if rest == 1 else 'bleiben'}")
     if probleme:
         raise Abbruch(f"{probleme} KI-Postfach/Postfächer nicht aufgeräumt (siehe oben).")
 

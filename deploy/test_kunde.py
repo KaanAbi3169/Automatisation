@@ -162,7 +162,8 @@ class PostfachAufraeumen(unittest.TestCase):
 
     def test_probelauf_aendert_nichts(self):
         p = Postfach(self.mails())
-        self.assertEqual(kunde.postfach_aufraeumen(p, "INBOX", self.STICHTAG, trocken=True), (2, 1, 4))
+        # meldet, was ein echter Lauf löschen würde und was danach bliebe
+        self.assertEqual(kunde.postfach_aufraeumen(p, "INBOX", self.STICHTAG, trocken=True), (2, 1, 2))
         self.assertEqual(sorted(p.mails), [1, 2, 3, 4])
         self.assertIn(("SELECT", "INBOX", True), p.befehle)
         self.assertEqual(p.anzahl("STORE") + p.anzahl("EXPUNGE"), 0)
@@ -246,8 +247,7 @@ class AufraeumenBefehl(unittest.TestCase):
                                  "user": "ki-emil@anfrageklar.ch", "password": "geheim"},
         })
         ausgabe, fehler = self.lauf(n8n)
-        self.assertIn("anna: 2 gelöscht, davon 1 nie abgerufen", ausgabe)
-        self.assertIn("1 bleiben", ausgabe)
+        self.assertIn("anna: 2 gelöscht, davon 1 nie abgerufen (pausiert oder Abruf gestört?), 1 bleibt\n", ausgabe)
         self.assertEqual(sorted(self.postfaecher["imap.anna"].mails), [3])
         self.assertTrue(self.postfaecher["imap.anna"].abgemeldet)
         self.assertIn("bruno: übersprungen, info@bruno-ag.ch liegt nicht auf deiner Domain", ausgabe)
@@ -260,14 +260,14 @@ class AufraeumenBefehl(unittest.TestCase):
 
     def test_einzelner_kunde_und_probelauf(self):
         self.kunde_anlegen("anna", "aaaaaaaaaaaaaaa1")
-        self.postfaecher["imap.anna"] = Postfach({1: (ALT, True), 2: (NEU, False)})
+        self.postfaecher["imap.anna"] = Postfach({1: (ALT, True), 2: (NEU, False), 3: (NEU, True)})
         n8n = N8nAttrappe({"aaaaaaaaaaaaaaa1": {"host": "imap.anna", "port": 993, "secure": True,
                                                 "user": "ki-anna@anfrageklar.ch", "password": "geheim"}})
         ausgabe, fehler = self.lauf(n8n, "anna", trocken=True)
         self.assertIsNone(fehler)
         self.assertIn("Probelauf", ausgabe)
-        self.assertIn("anna: 1 zu löschen, 2 bleiben", ausgabe)
-        self.assertEqual(sorted(self.postfaecher["imap.anna"].mails), [1, 2])
+        self.assertIn("anna: 1 zu löschen, 2 bleiben\n", ausgabe)
+        self.assertEqual(sorted(self.postfaecher["imap.anna"].mails), [1, 2, 3])
 
     def test_falsches_passwort_und_fehlender_kanal(self):
         self.kunde_anlegen("anna", "aaaaaaaaaaaaaaa1")
