@@ -7,6 +7,20 @@
   <meta name="claude:search" content="Landingpage für einen Dienst, der Kundenanfragen von Schweizer Handwerksbetrieben automatisch einordnet und Antwort-Entwürfe zur Freigabe vorbereitet. Gleich oben läuft eine Demo: Eine Beispiel-Anfrage wird gestempelt und als Freigabe-Mail mit Entwurf gezeigt; darunter folgen Monatsbericht, Preise, Fragen und ein Formular für ein Erstgespräch. Gestaltet wie ein Durchschreibeblock mit gelben Farbfeldern, weissen Zetteln, blauer Tinte und rotem Stempel für Dringendes.">
   <meta name="description" content="Für Handwerksbetriebe in der Schweiz: Jede Anfrage wird automatisch nach Dringlichkeit sortiert und mit einem Antwort-Entwurf an Sie weitergeleitet. Sie prüfen und senden.">
   <meta name="theme-color" content="#f5e07a">
+  <!-- Vorschau beim Teilen (WhatsApp, LinkedIn, Facebook ...). Die Dienste brauchen
+       absolute Adressen: Caddy setzt beim Ausliefern die Domain ein (templates im Caddyfile).
+       Bild neu erzeugen: node website/werkzeug/og-bild.cjs -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="de_CH">
+  <meta property="og:site_name" content="Anfrageklar">
+  <meta property="og:title" content="Anfrageklar – Kundenanfragen sortiert, Antwort vorbereitet">
+  <meta property="og:description" content="Für Handwerksbetriebe in der Schweiz: Jede Anfrage wird automatisch nach Dringlichkeit sortiert und mit einem Antwort-Entwurf an Sie weitergeleitet. Sie prüfen und senden.">
+  <meta property="og:url" content="https://{{.Host}}/">
+  <meta property="og:image" content="https://{{.Host}}/og-bild.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Zettel mit einer Kundenanfrage und rotem Stempel «Notfall», daneben der Satz: Ihre Anfragen sortieren sich selbst. Sie geben nur noch frei.">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg transform='rotate(-8 20 20)' fill='none' stroke='%232b4fb0'%3E%3Crect x='4' y='8' width='32' height='24' rx='3' stroke-width='3'/%3E%3Cpath d='M12.5 20.5l5 4.5 10-10' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/g%3E%3C/svg%3E">
   <link rel="preload" href="fonts/archivo-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">

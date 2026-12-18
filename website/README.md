@@ -15,7 +15,9 @@ kein Cookie-Banner).
 | `config.js` | Platzhalter für lokal. Auf dem Server erzeugt `setup.sh` die echte Datei `deploy/config.js` |
 | `styles.css` | Gestaltung, siehe unten |
 | `impressum.html`, `datenschutz.html` | **Vorlagen**: gelb markierte Platzhalter ersetzen und prüfen lassen |
-| `fonts/` | Archivo (SIL Open Font License, Lizenz liegt bei) |
+| `fonts/` | Archivo (SIL Open Font License, Lizenz liegt bei), gekürzt, siehe «Schrift» unten |
+| `og-bild.png` | Vorschaubild beim Teilen der Seite (1200 × 630), siehe «Vorschau beim Teilen» |
+| `werkzeug/` | Vorlage und Skript für `og-bild.png`. Caddy liefert den Ordner nicht aus |
 
 ## Gestaltung
 
@@ -39,12 +41,58 @@ Die Demo-Texte folgen den Regeln des echten Prompts (Schweizer Schreibweise,
 keine Preise oder Termine, die nicht im Wissen des Betriebs stehen). Wer sie
 ändert, prüft Betreff und Etikett gegen `automation/n8n/src/antwort_auswerten.js`.
 
+## Schrift
+
+`fonts/archivo-variable.woff2` ist die lateinische Archivo mit variabler
+Stärke (100–900) und Breite (62–125 %). Entfernt sind nur Zahlen-Varianten,
+welche die Seite nicht benutzt (Bruchziffern, Tabellen- und
+Proportionalziffern): 83 statt 90 KB, im Pixelvergleich aller Seiten
+unverändert. So entsteht die Datei aus der ungekürzten Archivo:
+
+```bash
+python3 -m venv /tmp/schrift && /tmp/schrift/bin/pip install fonttools brotli
+/tmp/schrift/bin/pyftsubset archivo-original.woff2 --unicodes='*' \
+  --layout-features='ccmp,kern,liga,locl,mark,mkmk,rvrn' \
+  --flavor=woff2 --output-file=website/fonts/archivo-variable.woff2
+```
+
+Braucht die Seite später Bruch- oder Tabellenziffern
+(`font-variant-numeric`), von der ungekürzten Datei ausgehen und `frac`,
+`numr`, `dnom` bzw. `tnum` in die Liste aufnehmen. Den Bereich von Stärke
+und Breite nicht einschränken: Das spart nur wenige KB und verändert die
+Darstellung leicht.
+
+## Vorschau beim Teilen
+
+Wer die Seite in WhatsApp, LinkedIn, Facebook, Slack oder iMessage teilt,
+sieht Titel, Beschreibung und `og-bild.png`: links Marke und Titel der Seite,
+rechts der Zettel mit dem roten Notfall-Stempel aus der Demo. Die Tags stehen
+im `<head>` von `index.html`.
+
+Diese Dienste verlangen absolute Adressen. Weil die Domain erst auf dem
+Server feststeht, steht in `index.html` `https://{{.Host}}/…`. Caddy setzt
+beim Ausliefern der Startseite die Domain ein (`templates` im
+`deploy/Caddyfile`), alle anderen Dateien gehen unverändert hinaus. Lokal und
+in der Vorschau bleibt der Platzhalter stehen; sichtbar ist er nicht.
+
+Bild neu erzeugen, etwa nach einer Namensänderung (Text in
+`werkzeug/og-bild.html` anpassen):
+
+```bash
+node website/werkzeug/og-bild.cjs   # braucht Playwright mit Chromium
+```
+
+Nach dem Live-Gang einmal mit dem Post Inspector von LinkedIn oder dem
+Sharing Debugger von Facebook prüfen. Beide zeigen das Bild und laden es bei
+Bedarf neu.
+
 ## Vor dem Veröffentlichen
 
 1. **Name prüfen:** «Anfrageklar» ist ein Arbeitstitel. Im Markenregister
    (Swissreg, und bei Kunden in Deutschland zusätzlich DPMA) und per Websuche
    auf Kollisionen prüfen, Domain sichern. Der Name steht in allen HTML-Dateien
-   (`grep -rl Anfrageklar website`).
+   (`grep -rl Anfrageklar website`) und im Vorschaubild (danach
+   `node website/werkzeug/og-bild.cjs`).
 2. **Impressum und Datenschutz** ausfüllen und rechtlich prüfen lassen.
 3. **Preise** in `index.html` und `business/angebot.md` gleich halten. Ab
    MWST-Pflicht (CHF 100'000 Umsatz) Preise «exkl. MWST» kennzeichnen.
