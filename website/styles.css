@@ -245,7 +245,14 @@ main > section { padding-block: var(--luft); }
 .arten-titel { margin: 0; padding: 14px 20px 8px; border-top: 1px solid var(--linie); font-weight: 750; font-size: .95rem; }
 .arten { list-style: none; margin: 0; padding: 0 20px 20px; display: grid; gap: 7px; font-size: .9rem; }
 .arten li { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) 2.2ch; align-items: center; gap: 10px; }
+/* Balkenbreite in Prozent. Kein style-Attribut: die CSP des Servers blockiert Inline-Styles. */
 .arten i { display: block; height: 10px; width: calc(var(--w) * 1%); background: var(--blau); }
+.arten i[data-w="100"] { --w: 100; }
+.arten i[data-w="64"] { --w: 64; }
+.arten i[data-w="43"] { --w: 43; }
+.arten i[data-w="29"] { --w: 29; }
+.arten i[data-w="21"] { --w: 21; }
+.arten i[data-w="14"] { --w: 14; }
 .arten .rot i { background: var(--rot); }
 .arten b { text-align: right; }
 .bericht figcaption { margin-top: 16px; font-size: .88rem; }

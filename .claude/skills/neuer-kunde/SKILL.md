@@ -200,13 +200,17 @@ ssh root@SERVER
 cd /opt/anfrageklar && sudo python3 deploy/kunde.py ausrollen <slug>
 ```
 
-`kunde.py` fragt drei Zugangsdaten ab und speichert sie verschlüsselt in n8n:
+`kunde.py` fragt die Zugangsdaten ab und speichert sie verschlüsselt in n8n:
 
 - den Claude-Schlüssel aus dem eigenen Workspace des Kunden (Console →
   Workspaces → `kunde-<slug>`, Monatslimit etwa USD 20, siehe
   `deploy/ANLEITUNG.md`),
-- den SMTP-Zugang (Absender),
-- den IMAP-Zugang (KI-Postfach).
+- den SMTP-Zugang (Absender, mit SSL oder STARTTLS),
+- nur mit E-Mail-Kanal den IMAP-Zugang zum KI-Postfach. Das ist ein eigenes
+  Postfach auf der Domain des Betreibers, z. B. `ki-<slug>@deine-domain.ch`,
+  nie ein Postfach des Kunden. n8n ruft es nur mit SSL ab (meist Port 993).
+  Der Server löscht darin jede Nacht die Mails, die älter als 30 Tage sind
+  (AVV Anhang 1).
 
 Diese Werte gibt der Betreiber nur auf dem Server ein, nie im Chat und nie in
 eine Datei. Fügt jemand einen Schlüssel in den Chat ein, empfiehl, ihn in der

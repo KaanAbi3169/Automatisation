@@ -111,7 +111,7 @@ Verantwortlichen.
 |---|---|---|
 | Anfrage während der Verarbeitung | Server Schweiz | nach erfolgreicher Verarbeitung nicht gespeichert |
 | Ablauf mit Fehler, zur Fehlersuche | Server Schweiz | 14 Tage, dann automatisch gelöscht |
-| Kopie einer weitergeleiteten E-Mail | KI-Postfach bei [Mail-Anbieter] | 30 Tage |
+| Kopie einer weitergeleiteten E-Mail | KI-Postfach bei [Mail-Anbieter] | 30 Tage, dann in der folgenden Nacht automatisch gelöscht |
 | Inhalt der Anfrage beim KI-Dienst | Anthropic, USA | nach Ziffer 6.2 |
 | Sicherungen des Servers | [Server Schweiz und Speicherort der Kopie] | 14 Tage |
 | Statistik: Eingangszeit, Kanal, Kategorie, Dringlichkeit, Status, Anzahl Tokens | Server Schweiz | Vertragsdauer; enthält keine Personendaten der anfragenden Personen |
@@ -191,7 +191,7 @@ Rhythmus möglich.
 - fehlgeschlagene Abläufe 14 Tage protokolliert, erfolgreiche nicht gespeichert
 - Statistik pro Anfrage ohne Personendaten
 - Änderungen an den Abläufen in einer Versionsverwaltung nachgeführt
-- KI-Postfach löscht Mails nach 30 Tagen
+- Mails im KI-Postfach werden nach 30 Tagen automatisch gelöscht (jede Nacht)
 
 ## Anhang 2: Unterauftragsbearbeiter
 
@@ -239,9 +239,13 @@ E-Mail-Weiterleitung verwenden.
       den Satz in Ziffer 6.1 behalten oder streichen
 - [ ] Hoster und Mail-Anbieter in Anhang 2 eingetragen, deren Verträge zur
       Auftragsbearbeitung abgeschlossen
-- [ ] KI-Postfach löscht automatisch nach 30 Tagen. Kann der Anbieter das nicht,
-      Ziffer 7.1 und Anhang 1 auf «monatlich geleert, höchstens 60 Tage» ändern
-- [ ] Server: `PasswordAuthentication no` gesetzt, Zwei-Faktor-Anmeldung bei
-      allen Konten aktiv, Sicherungskopie ausserhalb des Servers eingerichtet
-      (sonst Anhang 1 anpassen)
+- [ ] Server mit `deploy/setup.sh` eingerichtet: Es löscht die Mails in den
+      KI-Postfächern jede Nacht nach 30 Tagen (Datei
+      `/etc/cron.d/anfrageklar-aufraeumen` vorhanden). Läuft der Server anders,
+      Ziffer 7.1 und Anhang 1 auf «monatlich von Hand geleert, höchstens
+      60 Tage» ändern
+- [ ] Server: `sudo sshd -T | grep -i passwordauthentication` zeigt `no`
+      (setzt `setup.sh`), Zwei-Faktor-Anmeldung bei allen Konten aktiv,
+      Sicherungskopie ausserhalb des Servers eingerichtet (sonst Anhang 1
+      anpassen)
 - [ ] Kunde mit Berufsgeheimnis? Dann diese Vorlage nicht verwenden.

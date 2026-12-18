@@ -12,7 +12,7 @@ Recherche, Strategie, Produkt, Website, Verkauf und Betrieb in einem Repository.
 | `automation/` | Das Produkt: n8n-Workflows pro Kunde, Tests, Qualitätstest |
 | `automation/kunden/` | Ein Ordner pro Kunde (nur `beispiel/` ist versioniert) |
 | `website/` | Landingpage mit Demo und Anfrageformular |
-| `deploy/` | Server einrichten (`setup.sh`), Kunden verwalten (`kunde.py`), Sicherung |
+| `deploy/` | Server einrichten und absichern (`setup.sh`, `ssh_absichern.sh`), Kunden verwalten und KI-Postfächer aufräumen (`kunde.py`), Sicherung |
 | `.claude/skills/` | Skills für Claude Code: `neuer-kunde`, `inhalt`, `wochenreview` |
 
 Einstieg:

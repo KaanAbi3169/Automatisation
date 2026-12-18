@@ -34,7 +34,7 @@ Antwort bleibt beim Menschen.
 | `n8n/docker-compose.yml` | n8n lokal zum Ausprobieren |
 | `qualitaet/` | Qualitätstest mit echten Claude-Aufrufen vor jedem Live-Gang |
 | `scripts/test_anfrage.sh` | Testanfrage an eine Formular-Adresse senden |
-| `../deploy/kunde.py` | Kunden auf dem Server einspielen, Zugangsdaten setzen, Status, pausieren |
+| `../deploy/kunde.py` | Kunden auf dem Server einspielen, Zugangsdaten setzen, Status, pausieren, KI-Postfächer aufräumen |
 
 ## Workflows pro Kunde
 
@@ -71,6 +71,7 @@ node --test automation/n8n/tests/test_code_nodes.mjs        # Code-Knoten und Bu
 python3 automation/n8n/build_workflows.py --alle            # nach Änderungen in src/ oder konfig.json
 python3 automation/n8n/build_workflows.py --alle --pruefen  # sind alle Builds aktuell?
 node --test automation/qualitaet/test/qualitaetstest.test.mjs   # Qualitätstest gegen eine Attrappe
+python3 deploy/test_kunde.py                                # kunde.py: Aufräumen und Verschlüsselung, ohne n8n
 ```
 
 Regeln:

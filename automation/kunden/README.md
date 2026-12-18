@@ -44,7 +44,10 @@ Kundennamen (Ordner) nur mit `a-z`, `0-9` und `-`, z. B. `muster-haustechnik`.
    - **E-Mail:** Beim Kunden eine **Weiterleitung als Kopie** von `info@…`
      an das KI-Postfach einrichten. Das Original bleibt unverändert im
      Postfach des Kunden. Nie das Hauptpostfach des Kunden direkt anbinden:
-     n8n markiert abgerufene Mails als gelesen.
+     n8n markiert abgerufene Mails als gelesen. Das KI-Postfach liegt auf der
+     eigenen Domain (z. B. `ki-<kunde>@deine-domain.ch`) und wird nur mit SSL
+     abgerufen. Mails darin, die älter als 30 Tage sind, löscht der Server
+     jede Nacht. Postfächer ausserhalb der eigenen Domain fasst er nie an.
 4. Testanfrage über jeden Kanal senden. Die Freigabe-Mail kommt beim Inhaber an,
    und **Antworten** im Mailprogramm geht an die anfragende Person.
 5. Dem Inhaber zeigen, wie er freigibt: Entwurf prüfen, anpassen, senden.
@@ -57,9 +60,10 @@ Kundennamen (Ordner) nur mit `a-z`, `0-9` und `-`, z. B. `muster-haustechnik`.
   Das Formular ist dabei wenige Sekunden nicht erreichbar.
 - **Passwort oder API-Schlüssel geändert:** `sudo python3 deploy/kunde.py zugangsdaten <kunde>`
 - **Pausieren** (z. B. Zahlungsverzug): `sudo python3 deploy/kunde.py pausieren <kunde>`
-- **Kündigung:** pausieren, dann in n8n die beiden Workflows, die drei
+- **Kündigung:** pausieren, dann in n8n die beiden Workflows, die
   Zugangsdaten (`… (<kunde>)`) und die Datentabelle `ki_statistik_<kunde>`
-  (Bindestriche als `_`) löschen, den Claude-Workspace des Kunden archivieren, den Kundenordner auf
+  (Bindestriche als `_`) löschen, den Claude-Workspace des Kunden archivieren,
+  beim Mail-Anbieter das KI-Postfach des Kunden löschen, den Kundenordner auf
   Server und Rechner löschen. Löschung dem Kunden schriftlich bestätigen
   (Pflicht aus dem AVV).
 - **Überblick:** `sudo python3 deploy/kunde.py status --formular`

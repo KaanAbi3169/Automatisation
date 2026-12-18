@@ -47,6 +47,10 @@ ufw allow 443/tcp
 ufw allow 443/udp
 ufw --force enable
 
+schritt "SSH: Anmeldung nur mit Schlüssel"
+SSH_STATUS=0
+bash "$HIER/ssh_absichern.sh" || SSH_STATUS=$?   # schaltet nur ab, wenn diese Sitzung einen Schlüssel nutzt
+
 schritt "Konfiguration (.env) anlegen"
 cd "$HIER"
 if [[ ! -f .env ]]; then
@@ -98,9 +102,12 @@ done
 schritt "Dienste starten"
 docker compose up -d   # übernimmt geänderte Einstellungen aus .env automatisch
 
-schritt "Tägliche Sicherung einrichten (03:15 Uhr, 14 Tage aufbewahrt)"
+schritt "Nächtliche Aufgaben: Sicherung (03:15, 14 Tage aufbewahrt), KI-Postfächer aufräumen (03:45)"
 chmod +x "$HIER/backup.sh"
 echo "15 3 * * * root $HIER/backup.sh >> /var/log/anfrageklar-backup.log 2>&1" > /etc/cron.d/anfrageklar-backup
+# Mails in den KI-Postfächern nach 30 Tagen löschen (AVV Ziffer 7.1 und Anhang 1)
+echo "45 3 * * * root cd $REPO && python3 deploy/kunde.py aufraeumen >> /var/log/anfrageklar-aufraeumen.log 2>&1" \
+  > /etc/cron.d/anfrageklar-aufraeumen
 
 cat <<EOF
 
@@ -118,6 +125,24 @@ if [[ -n "$EDITOR_PASSWORT" ]]; then
   Jetzt im Passwort-Manager speichern. Es wird nicht noch einmal angezeigt.
 EOF
 fi
+case "$SSH_STATUS" in
+  0) cat <<EOF
+
+  SSH: Die Passwort-Anmeldung ist jetzt abgeschaltet. Öffne ein zweites Terminal und
+  melde dich neu an: ssh ${SUDO_USER:-root}@${IP:-SERVER-IP}
+  Schliesse dieses Fenster erst, wenn das klappt.
+EOF
+    ;;
+  10) ;;
+  20) cat <<EOF
+
+  SSH: WARNUNG, die Passwort-Anmeldung ist noch eingeschaltet. Der AVV (Anhang 1) verspricht
+  Anmeldung nur mit Schlüssel. Schlüssel hinterlegen (deploy/ANLEITUNG.md, Schritt 4), mit
+  dem Schlüssel neu anmelden, dann: sudo bash deploy/ssh_absichern.sh
+EOF
+    ;;
+  *) printf '\n  SSH: WARNUNG, die Härtung ist fehlgeschlagen. Meldung siehe Schritt «SSH: Anmeldung nur mit Schlüssel».\n' ;;
+esac
 cat <<EOF
 
 Weiter mit deploy/ANLEITUNG.md, Schritte 8 bis 10:

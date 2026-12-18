@@ -46,8 +46,10 @@ Wichtig für die Zustellung: Beim Mail-Anbieter **SPF, DKIM und DMARC** für die
 Domain einschalten (Anleitung des Anbieters, meist ein Klick oder drei DNS-Einträge).
 Sonst landen Freigabe-Mails im Spam-Ordner der Inhaber.
 
-In KI-Postfächern liegen Personendaten. Wenn der Anbieter es kann, eine
-automatische Löschung nach 30 Tagen einrichten, sonst monatlich leeren.
+KI-Postfächer ruft n8n nur mit **SSL** ab (IMAP, meist Port 993). STARTTLS
+nimmt `kunde.py` für IMAP nicht an, weil n8n die Verbindung dann unverschlüsselt
+aufbaut. In KI-Postfächern liegen Personendaten: Mails, die älter als 30 Tage
+sind, löscht der Server jede Nacht (`kunde.py aufraeumen`, Zusage im AVV).
 
 ### 3. Claude-Konto
 
@@ -76,7 +78,13 @@ z. B. Infomaniak, Hostpoint, cyon oder Exoscale.
 | Betriebssystem | **Ubuntu 24.04** (Debian 12 geht auch) |
 | Arbeitsspeicher | **2 GB** für den Start, **4 GB** ab etwa 10 Kunden |
 | Speicher | mind. 20 GB |
-| Zugang | SSH-Schlüssel (empfohlen) |
+| Zugang | **SSH-Schlüssel** (nötig: `setup.sh` schaltet die Passwort-Anmeldung ab) |
+
+Noch keinen SSH-Schlüssel? Auf deinem Rechner `ssh-keygen -t ed25519` ausführen
+(geht auch in der Windows-PowerShell), eine Passphrase wählen und den Inhalt von
+`~/.ssh/id_ed25519.pub` beim Bestellen als SSH-Schlüssel hinterlegen. Die Datei
+ohne `.pub` ist der private Schlüssel: im Passwort-Manager sichern. Ohne ihn
+kommst du nach Schritt 7 nur noch über die Konsole des Hosters auf den Server.
 
 IP-Adresse notieren. Mit dem Anbieter den **Auftragsbearbeitungsvertrag**
 abschliessen (meist im Kundenkonto).
@@ -140,11 +148,19 @@ Das Skript braucht ca. 5 Minuten und darf jederzeit erneut laufen. Es
 - aktualisiert das System und schaltet automatische Sicherheitsupdates ein,
 - installiert Docker aus der offiziellen Quelle,
 - öffnet in der Firewall nur SSH, HTTP und HTTPS,
+- schaltet die **Passwort-Anmeldung per SSH** ab, wenn du mit deinem Schlüssel
+  angemeldet bist (sonst nur eine Warnung, damit du dich nicht aussperrst),
 - erzeugt `deploy/.env` mit dem Schlüssel, der alle Zugangsdaten in n8n verschlüsselt,
 - erzeugt das **Editor-Passwort** und zeigt es einmal an,
 - verbindet deine Website mit deinem eigenen Posteingang (Kunde `betreiber`),
 - prüft die DNS-Einträge und startet Website und n8n mit HTTPS,
-- richtet die tägliche Sicherung ein (n8n-Daten, `.env`, Kundenordner).
+- richtet die tägliche Sicherung ein (n8n-Daten, `.env`, Kundenordner) und das
+  nächtliche Aufräumen der KI-Postfächer (Mails nach 30 Tagen löschen).
+
+Meldet das Skript am Ende «Die Passwort-Anmeldung ist jetzt abgeschaltet»: in
+einem **zweiten Terminal** `ssh root@SERVER-IP` testen, bevor du das erste
+schliesst. Klappt es nicht, im ersten Terminal
+`rm /etc/ssh/sshd_config.d/10-anfrageklar.conf && systemctl reload ssh`.
 
 Danach sofort in den Passwort-Manager:
 
@@ -249,6 +265,8 @@ Auf dem Server in `/opt/anfrageklar`:
 | Protokoll | `cd deploy && docker compose logs -f --tail 100 n8n` |
 | Zugangsdaten ändern (Passwort, API-Schlüssel) | `sudo python3 deploy/kunde.py zugangsdaten <kunde>` |
 | Kunde pausieren | `sudo python3 deploy/kunde.py pausieren <kunde>` |
+| KI-Postfächer: was die nächste Nacht löscht | `sudo python3 deploy/kunde.py aufraeumen --trocken` |
+| Protokoll der Nacht (Sicherung, Aufräumen) | `tail -n 20 /var/log/anfrageklar-backup.log /var/log/anfrageklar-aufraeumen.log` |
 | Sicherung von Hand | `sudo deploy/backup.sh` |
 | Sicherungen holen (wöchentlich) | auf deinem Rechner: `scp -r root@SERVER-IP:/root/backups ./backups-server/` |
 | Website ändern | Dateien in `website/` ersetzen, wirkt sofort |
@@ -271,6 +289,7 @@ cd /opt/anfrageklar/deploy
 sudo ./backup.sh
 docker compose pull && docker compose up -d
 sudo python3 kunde.py status --formular
+tail -n 40 /var/log/anfrageklar-backup.log /var/log/anfrageklar-aufraeumen.log   # jede Nacht «ok», kein FEHLER?
 ```
 
 **Neue Version dieses Projekts** (z. B. verbesserte Anweisungen an Claude):
@@ -323,6 +342,9 @@ die nie zurückgespielt wurde, ist nicht geprüft.
 | Keine Freigabe-Mail | Spam-Ordner des Inhabers prüfen (SPF/DKIM, Schritt 2). Sonst in n8n unter *Executions* den Fehllauf öffnen |
 | E-Mail-Kanal holt nichts ab | Ist die Weiterleitung beim Kunden aktiv? IMAP-Passwort geändert: `kunde.py zugangsdaten <kunde>` |
 | `kunde.py`: «n8n ist nicht bereit» | `docker compose ps`. Startet n8n gerade neu, eine Minute warten |
+| Aufräumen: «übersprungen … nicht auf deiner Domain» | Im IMAP-Zugang steht ein Postfach des Kunden statt des KI-Postfachs. Solche Postfächer leert der Server nie. Mit `kunde.py zugangsdaten <kunde>` das KI-Postfach `ki-<kunde>@deine-domain.ch` eintragen |
+| Aufräumen: «Zugang ohne SSL» | Der IMAP-Zugang ist unverschlüsselt gespeichert. Mit `kunde.py zugangsdaten <kunde>` neu setzen (SSL, Port 993) |
+| SSH: «Permission denied (publickey)» | Die Passwort-Anmeldung ist abgeschaltet (Schritt 7). Mit dem Schlüssel anmelden. Ohne Schlüssel über die Konsole des Hosters: `rm /etc/ssh/sshd_config.d/10-anfrageklar.conf && systemctl reload ssh` |
 
 ## Sicherheit (Kurzfassung)
 
@@ -330,7 +352,11 @@ die nie zurückgespielt wurde, ist nicht geprüft.
   Editor und API liegen hinter Editor-Passwort, n8n-Login und Zwei-Faktor-Anmeldung.
 - Zugangsdaten liegen nur verschlüsselt in n8n. `.env` und Kundenordner nie ins Repository.
 - Das GitHub-Repository auf **privat** stellen (Settings → General → Danger Zone).
-- Server nur mit SSH-Schlüssel, Updates monatlich (siehe oben), Sicherungen ausser Haus.
+- SSH nur mit Schlüssel (`setup.sh` schaltet Passwörter ab), Updates monatlich
+  (siehe oben), Sicherungen ausser Haus.
+- Mail-Verbindungen nur verschlüsselt: IMAP mit SSL, SMTP mit SSL oder STARTTLS.
+  Mails in den KI-Postfächern löscht der Server nach 30 Tagen; Postfächer
+  ausserhalb deiner Domain fasst er nicht an.
 - Erfolgreiche Ausführungen speichert n8n nicht (`saveDataSuccessExecution: none`).
   Fehlgeschlagene bleiben zur Fehlersuche 14 Tage gespeichert und werden dann
   automatisch gelöscht (`EXECUTIONS_DATA_MAX_AGE=336`).

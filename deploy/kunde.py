@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Kunden auf dem Server verwalten: einspielen, Zugangsdaten setzen, Status prüfen, pausieren.
+"""Kunden auf dem Server verwalten: einspielen, Zugangsdaten setzen, Status prüfen, pausieren, aufräumen.
 
 Auf dem Server (nach setup.sh), im Repository-Ordner:
   sudo python3 deploy/kunde.py ausrollen musterfirma      # neu einrichten oder nach Änderungen aktualisieren
   sudo python3 deploy/kunde.py zugangsdaten musterfirma   # Zugangsdaten neu setzen (z. B. Passwort geändert)
   sudo python3 deploy/kunde.py status                     # alle Kunden: aktiv? Zugangsdaten vorhanden?
   sudo python3 deploy/kunde.py pausieren musterfirma      # pausiert oder gekündigt: Workflows ausschalten
+  sudo python3 deploy/kunde.py aufraeumen --trocken       # KI-Postfächer: was die Nacht löschen würde
+                                                          # (läuft täglich per Cron: Mails älter als 30 Tage)
 
 Die Kundenordner sind nicht im Repository. Vorher von deinem Rechner kopieren:
   scp -r automation/kunden/musterfirma root@SERVER:/opt/anfrageklar/automation/kunden/
@@ -17,6 +19,8 @@ Für Tests ohne Docker: --lokal führt den Befehl "n8n" aus dem PATH aus,
 --antworten DATEI liefert die Eingaben, --basis-url ersetzt die öffentliche Adresse.
 """
 import argparse
+import datetime
+import email.utils
 import getpass
 import imaplib
 import importlib.util
@@ -40,6 +44,10 @@ KUNDEN = REPO / "automation" / "kunden"
 # Platzhalter aus der Vorlage, die vor dem Live-Gang ersetzt sein müssen
 PLATZHALTER = re.compile(r"example\.(ch|com|org|net)\b|\.example\b|musterfirma|000 00 00", re.IGNORECASE)
 WARTEZEIT = 90  # Sekunden, bis eine Änderung in einem laufenden n8n wirkt
+# Unverschlüsselte Mail-Verbindungen nur für Tests auf dem eigenen Rechner (AVV Anhang 1: IMAP und SMTP mit TLS)
+LOKAL = {"localhost", "127.0.0.1", "::1"}
+MONATE = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+STAPEL = 500  # Mails pro Löschbefehl
 
 
 class Abbruch(Exception):
@@ -113,6 +121,15 @@ class N8n:
             return set()  # noch keine Zugangsdaten gespeichert
         return set(re.findall(r'"id"\s*:\s*"([A-Za-z0-9]{16})"', ergebnis.stdout))
 
+    def imap_zugang(self, zugang_id: str) -> dict:
+        """Liest einen gespeicherten IMAP-Zugang entschlüsselt. Er bleibt im Speicher, nie in einer Datei."""
+        ergebnis = self.cli("export:credentials", f"--id={zugang_id}", "--decrypted", pruefen=False)
+        if ergebnis.returncode == 0:
+            for eintrag in json_liste(ergebnis.stdout):
+                if isinstance(eintrag, dict) and eintrag.get("id") == zugang_id and isinstance(eintrag.get("data"), dict):
+                    return eintrag["data"]
+        raise Abbruch(f"IMAP-Zugang {zugang_id} lässt sich nicht aus n8n lesen")
+
     def aktive_workflows(self) -> set:
         ausgabe = self.cli("list:workflow", "--active=true", "--onlyId").stdout
         return {z.strip() for z in ausgabe.splitlines() if re.fullmatch(r"[A-Za-z0-9]{16}", z.strip())}
@@ -134,19 +151,38 @@ def frage(text, vorgabe=None, geheim=False):
 def mail_zugang(art, antworten, standard_port):
     a = antworten.get(art)
     if a:
-        return {"host": a["host"], "port": int(a.get("port", standard_port)), "user": a["user"],
-                "password": a["password"], "sicherheit": a.get("sicherheit", "ssl")}
-    zweck = "Versand der Freigabe-Mails" if art == "smtp" else "Postfach, in das Anfragen weitergeleitet werden"
-    print(f"\n{art.upper()}-Zugang ({zweck}; Angaben des Mail-Anbieters, z. B. Infomaniak, Hostpoint, cyon)")
-    host = frage("  Server (z. B. mail.infomaniak.com)")
-    sicherheit = ""
-    while sicherheit not in ("ssl", "starttls", "keine"):
-        sicherheit = frage("  Verschlüsselung: ssl (empfohlen), starttls oder keine", "ssl").lower()
-    port_vorgabe = standard_port if sicherheit == "ssl" else (587 if art == "smtp" else 143)
-    port = int(frage("  Port", str(port_vorgabe)))
-    user = frage("  Benutzername (meist die volle E-Mail-Adresse)")
-    password = frage("  Passwort", geheim=True)
-    return {"host": host, "port": port, "user": user, "password": password, "sicherheit": sicherheit}
+        z = {"host": a["host"], "port": int(a.get("port", standard_port)), "user": a["user"],
+             "password": a["password"], "sicherheit": a.get("sicherheit", "ssl")}
+    else:
+        zweck = "Versand der Freigabe-Mails" if art == "smtp" else "Postfach, in das Anfragen weitergeleitet werden"
+        print(f"\n{art.upper()}-Zugang ({zweck}; Angaben des Mail-Anbieters, z. B. Infomaniak, Hostpoint, cyon)")
+        host = frage("  Server (z. B. mail.infomaniak.com)")
+        if art == "imap":
+            print("  Verschlüsselung: SSL (n8n ruft Postfächer nur mit SSL ab)")
+            sicherheit = "ssl"
+        else:
+            sicherheit = ""
+            while sicherheit not in ("ssl", "starttls", "keine"):
+                sicherheit = frage("  Verschlüsselung: ssl (empfohlen) oder starttls", "ssl").lower()
+        port = int(frage("  Port", str(standard_port if sicherheit == "ssl" else 587)))
+        user = frage("  Benutzername (meist die volle E-Mail-Adresse)")
+        password = frage("  Passwort", geheim=True)
+        z = {"host": host, "port": port, "user": user, "password": password, "sicherheit": sicherheit}
+    pruefe_verschluesselung(art, z)
+    return z
+
+
+def pruefe_verschluesselung(art, z):
+    """AVV Anhang 1: IMAP und SMTP nur mit TLS. Unverschlüsselt nur für Tests auf dem eigenen Rechner."""
+    if z["sicherheit"] not in ("ssl", "starttls", "keine"):
+        raise Abbruch(f"{art.upper()}: Verschlüsselung {z['sicherheit']!r} unbekannt (ssl, starttls oder keine)")
+    if art == "imap" and z["sicherheit"] == "starttls":
+        # n8n baut eine IMAP-Verbindung ohne SSL nie per STARTTLS um: die Mails kämen unverschlüsselt
+        raise Abbruch("IMAP: STARTTLS geht nicht. n8n ruft Postfächer nur mit SSL ab (meist Port 993), "
+                      "sonst liefe die Verbindung unverschlüsselt.")
+    if z["sicherheit"] == "keine" and z["host"] not in LOKAL:
+        raise Abbruch(f"{art.upper()}: unverschlüsselt nur für Tests mit localhost. Für {z['host']} "
+                      + ("ssl oder starttls wählen." if art == "smtp" else "ssl wählen."))
 
 
 def pruefe_smtp(z):
@@ -161,24 +197,45 @@ def pruefe_smtp(z):
             s.login(z["user"], z["password"])
 
 
+def imap_verbinden(host, port, mit_ssl):
+    """Wie n8n: SSL (meist Port 993) oder, nur für Tests, unverschlüsselt. n8n nutzt beim Abruf kein STARTTLS."""
+    if mit_ssl:
+        return imaplib.IMAP4_SSL(host, port, ssl_context=ssl.create_default_context(), timeout=30)
+    return imaplib.IMAP4(host, port, timeout=30)
+
+
+def imap_abmelden(verbindung):
+    try:
+        verbindung.logout()
+    except (OSError, imaplib.IMAP4.error):
+        pass
+
+
+def imap_ordner(name):
+    """Ordnername für SELECT, mit Anführungszeichen, wenn er Leer- oder Sonderzeichen enthält."""
+    if re.fullmatch(r"[A-Za-z0-9._/-]+", name):
+        return name
+    return '"' + name.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
 def pruefe_imap(z, postfach):
-    kontext = ssl.create_default_context()
-    if z["sicherheit"] == "ssl":
-        verbindung = imaplib.IMAP4_SSL(z["host"], z["port"], ssl_context=kontext, timeout=20)
-    else:
-        verbindung = imaplib.IMAP4(z["host"], z["port"], timeout=20)
-        if z["sicherheit"] == "starttls":
-            verbindung.starttls(ssl_context=kontext)
+    verbindung = imap_verbinden(z["host"], z["port"], z["sicherheit"] == "ssl")
     try:
         verbindung.login(z["user"], z["password"])
-        status, _ = verbindung.select(postfach, readonly=True)
+        status, _ = verbindung.select(imap_ordner(postfach), readonly=True)
         if status != "OK":
             raise imaplib.IMAP4.error(f"Ordner {postfach!r} nicht gefunden")
     finally:
-        try:
-            verbindung.logout()
-        except (OSError, imaplib.IMAP4.error):
-            pass
+        imap_abmelden(verbindung)
+
+
+def meldung(fehler):
+    """Fehlermeldung lesbar machen: imaplib liefert die Antwort des Servers als Bytes."""
+    if isinstance(fehler, KeyError):
+        return f"Angabe {fehler.args[0]!r} fehlt"
+    if any(isinstance(a, bytes) for a in fehler.args):
+        return " ".join(a.decode(errors="replace") if isinstance(a, bytes) else str(a) for a in fehler.args)
+    return str(fehler) or type(fehler).__name__
 
 
 def n8n_eintrag(eintrag, wert):
@@ -217,7 +274,8 @@ def zugangsdaten_speichern(n8n, manifest, konfig, eintraege, args):
                 pruefe_imap(werte[zweck], konfig["kanaele"]["email_postfach"])
             print(f"  {zweck.upper()}-Login erfolgreich.")
         except (OSError, smtplib.SMTPException, imaplib.IMAP4.error) as fehler:
-            raise Abbruch(f"{zweck.upper()}-Login fehlgeschlagen: {fehler}\n  Nichts gespeichert. Angaben prüfen und erneut starten.")
+            raise Abbruch(f"{zweck.upper()}-Login fehlgeschlagen: {meldung(fehler)}\n"
+                          "  Nichts gespeichert. Angaben prüfen und erneut starten.")
     inhalt = json.dumps([n8n_eintrag(e, werte[e["zweck"]]) for e in eintraege], ensure_ascii=False)
     n8n.mit_datei(inhalt, lambda pfad: n8n.cli("import:credentials", f"--input={pfad}"))
     print(f"  {len(eintraege)} Zugangsdaten verschlüsselt in n8n gespeichert.")
@@ -278,6 +336,70 @@ def formular_url(manifest, basis):
     if url and basis:
         url = basis.rstrip("/") + urllib.parse.urlsplit(url).path
     return url
+
+
+# ---------------------------------------------------------------- KI-Postfächer aufräumen
+
+def json_liste(text):
+    """Findet die JSON-Liste in einer Ausgabe von n8n, auch wenn Protokollzeilen davor stehen."""
+    dekoder = json.JSONDecoder()
+    for treffer in re.finditer(r"^\s*\[", text, re.MULTILINE):
+        try:
+            wert, _ = dekoder.raw_decode(text, treffer.end() - 1)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(wert, list):
+            return wert
+    return []
+
+
+def imap_datum(tag):
+    """Datum für IMAP SEARCH (RFC 3501), unabhängig von der Spracheinstellung: 18-Nov-2026."""
+    return f"{tag.day:02d}-{MONATE[tag.month - 1]}-{tag.year}"
+
+
+def fremdes_postfach(benutzer, konfig):
+    """Gibt den Grund zurück, warum ein Postfach nicht geleert wird, sonst "".
+
+    Geleert werden nur KI-Postfächer auf der eigenen Domain (server.domain oder Domain des Absenders),
+    nie ein Postfach des Kunden, auch wenn es versehentlich angebunden wurde."""
+    absender = email.utils.parseaddr(konfig.get("betreiber", {}).get("absender", ""))[1]
+    eigene = {konfig.get("server", {}).get("domain", ""), absender.rpartition("@")[2] if "@" in absender else ""}
+    eigene = {d.strip().lower() for d in eigene if d.strip()}
+    domain = benutzer.rpartition("@")[2].strip().lower() if "@" in benutzer else ""
+    if domain and any(domain == d or domain.endswith("." + d) for d in eigene):
+        return ""
+    return (f"{benutzer or 'Benutzername fehlt'} liegt nicht auf deiner Domain ({', '.join(sorted(eigene)) or '?'}). "
+            "Geleert werden nur eigene KI-Postfächer, nie Postfächer des Kunden.")
+
+
+def imap_uids(verbindung, *kriterien):
+    status, daten = verbindung.uid("SEARCH", *kriterien)
+    if status != "OK":
+        raise imaplib.IMAP4.error(f"Suche fehlgeschlagen: {daten!r}")
+    return (daten[0] or b"").split() if daten else []
+
+
+def postfach_aufraeumen(verbindung, postfach, stichtag, trocken):
+    """Löscht alle Mails, die vor dem Stichtag eingegangen sind, gelesen oder nicht. Es sind Kopien:
+    das Original liegt beim Kunden. Gibt (gelöscht bzw. zu löschen, davon nie abgerufen, verbleibend) zurück."""
+    status, daten = verbindung.select(imap_ordner(postfach), readonly=trocken)
+    if status != "OK":
+        raise imaplib.IMAP4.error(f"Ordner {postfach!r} nicht gefunden")
+    gesamt = int(daten[0] or 0)
+    datum = imap_datum(stichtag)  # BEFORE vergleicht das Eingangsdatum im Postfach
+    alt = imap_uids(verbindung, "BEFORE", datum)
+    ungelesen = imap_uids(verbindung, "UNSEEN", "BEFORE", datum)
+    if alt and not trocken:
+        for start in range(0, len(alt), STAPEL):
+            uids = b",".join(alt[start:start + STAPEL]).decode()
+            status, daten = verbindung.uid("STORE", uids, "+FLAGS.SILENT", r"(\Deleted)")
+            if status != "OK":
+                raise imaplib.IMAP4.error(f"Markieren fehlgeschlagen: {daten!r}")
+        status, daten = verbindung.expunge()
+        if status != "OK":
+            raise imaplib.IMAP4.error(f"Löschen fehlgeschlagen: {daten!r}")
+    return len(alt), len(ungelesen), gesamt - (0 if trocken else len(alt))
 
 
 # ---------------------------------------------------------------- Befehle
@@ -373,8 +495,55 @@ def pausieren(n8n, args):
     for wf in reversed(manifest["workflows"]):
         n8n.cli("unpublish:workflow", f"--id={wf['id']}")
         print(f"Ausgeschaltet: {wf['name']}")
-    print("Anfragen über das Formular werden jetzt abgewiesen; E-Mails bleiben ungelesen im Postfach.")
+    print("Anfragen über das Formular werden jetzt abgewiesen; E-Mails bleiben ungelesen im KI-Postfach")
+    print("(nach 30 Tagen löscht sie das nächtliche Aufräumen).")
     print(f"Wieder einschalten: sudo python3 deploy/kunde.py ausrollen {args.kunde}")
+
+
+def aufraeumen(n8n, args):
+    """Löscht in den KI-Postfächern alle Mails, die älter als --tage sind (AVV Anhang 1: 30 Tage). Läuft nachts per Cron."""
+    stichtag = datetime.date.today() - datetime.timedelta(days=args.tage)
+    kunden = [args.kunde] if args.kunde else sorted(p.parent.name for p in KUNDEN.glob("*/build.json"))
+    vorhanden = n8n.zugaenge()
+    art = "Probelauf, nichts wird gelöscht" if args.trocken else "werden gelöscht"
+    print(f"{time.strftime('%Y-%m-%d %H:%M')} KI-Postfächer: Mails vor dem {stichtag:%d.%m.%Y} ({art})")
+    probleme = 0
+    for slug in kunden:
+        try:
+            imap = next((z for z in lade_manifest(slug)["zugangsdaten"] if z["zweck"] == "imap"), None)
+            if imap is None:
+                if args.kunde:
+                    print(f"  {slug}: kein E-Mail-Kanal, nichts zu tun")
+                continue
+            if imap["id"] not in vorhanden:
+                print(f"  {slug}: übersprungen, IMAP-Zugang fehlt in n8n (noch nicht ausgerollt?)")
+                probleme += bool(args.kunde)
+                continue
+            konfig = json.loads((KUNDEN / slug / "konfig.json").read_text(encoding="utf-8"))
+            z = n8n.imap_zugang(imap["id"])
+            host = str(z.get("host", "")).strip()
+            grund = fremdes_postfach(str(z.get("user", "")), konfig)
+            if not grund and not z.get("secure") and host not in LOKAL:
+                grund = f"Zugang ohne SSL ({host}). Neu setzen: sudo python3 deploy/kunde.py zugangsdaten {slug}"
+            if grund:
+                print(f"  {slug}: übersprungen, {grund}")
+                probleme += 1
+                continue
+            verbindung = imap_verbinden(host, int(z["port"]), bool(z.get("secure")))
+            try:
+                verbindung.login(z["user"], z["password"])
+                alt, ungelesen, rest = postfach_aufraeumen(
+                    verbindung, konfig["kanaele"]["email_postfach"], stichtag, args.trocken)
+            finally:
+                imap_abmelden(verbindung)
+        except (OSError, imaplib.IMAP4.error, KeyError, ValueError, Abbruch) as fehler:
+            print(f"  {slug}: FEHLER {meldung(fehler)}")
+            probleme += 1
+            continue
+        nie = f", davon {ungelesen} nie abgerufen (pausiert oder Abruf gestört?)" if ungelesen else ""
+        print(f"  {slug}: {alt} {'zu löschen' if args.trocken else 'gelöscht'}{nie}, {rest} bleiben")
+    if probleme:
+        raise Abbruch(f"{probleme} KI-Postfach/Postfächer nicht aufgeräumt (siehe oben).")
 
 
 def main():
@@ -396,7 +565,13 @@ def main():
             b.add_argument("--platzhalter-ok", action="store_true", help="Platzhalter aus der Vorlage zulassen (Tests)")
     s = befehle.add_parser("status", help="alle Kunden: Workflows aktiv? Zugangsdaten vorhanden?")
     s.add_argument("--formular", action="store_true", help="zusätzlich jedes Formular mit einer leeren Anfrage prüfen")
+    a = befehle.add_parser("aufraeumen", help="KI-Postfächer: Mails löschen, die älter als 30 Tage sind (läuft nachts)")
+    a.add_argument("kunde", nargs="?", help="nur dieser Kunde (Standard: alle mit E-Mail-Kanal)")
+    a.add_argument("--tage", type=int, default=30, help="Aufbewahrung in Tagen (Standard 30 wie im AVV, mindestens 7)")
+    a.add_argument("--trocken", action="store_true", help="nur zählen, nichts löschen")
     args = parser.parse_args()
+    if args.befehl == "aufraeumen" and args.tage < 7:
+        parser.error("--tage: mindestens 7")
 
     # Auf dem Server gehört Docker root. Lokal (eigene Compose-Datei, Docker Desktop) geht es ohne sudo.
     server = args.compose.resolve() == (HIER / "docker-compose.yml").resolve()
@@ -407,7 +582,8 @@ def main():
     n8n = N8n(args.compose.resolve(), args.lokal)
     try:
         n8n.warte_bis_bereit()
-        {"ausrollen": ausrollen, "zugangsdaten": zugangsdaten, "status": status, "pausieren": pausieren}[args.befehl](n8n, args)
+        {"ausrollen": ausrollen, "zugangsdaten": zugangsdaten, "status": status, "pausieren": pausieren,
+         "aufraeumen": aufraeumen}[args.befehl](n8n, args)
     except Abbruch as fehler:
         sys.exit(f"\nAbgebrochen: {fehler}")
     except KeyboardInterrupt:
